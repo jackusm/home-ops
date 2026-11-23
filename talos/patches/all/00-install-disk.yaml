@@ -1,0 +1,9 @@
+---
+# Install disk for the UnattendedInstallConfig flow (Talos >= 1.14); topf
+# injects the installer image itself and would otherwise default to /dev/sda.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/vda"
+  wipe: false

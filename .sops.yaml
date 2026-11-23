@@ -1,6 +1,14 @@
 ---
 creation_rules:
-  - path_regex: talos/.*\.sops\.ya?ml
+  # secrets bundle: whole document (it contains only secrets)
+  - path_regex: talos/secrets\.sops\.yaml
+    mac_only_encrypted: true
+    age: "age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7"
+  # other talos files (topf.yaml, patches): only keys annotated `# sops:enc`.
+  # mac_only_encrypted keeps the MAC off plaintext keys, so renovate can bump
+  # versions inside an encrypted topf.yaml without breaking it.
+  - path_regex: talos/.*\.ya?ml
+    encrypted_comment_regex: sops:enc
     mac_only_encrypted: true
     age: "age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7"
   - path_regex: (bootstrap|kubernetes)/.*\.sops\.ya?ml

@@ -1,16 +1,26 @@
 # Talos Patching
 
-This directory contains patches that are added to the talstomize configuration file.
+This directory contains the layered patches that topf merges into every
+node's machine configuration:
+<https://postfinance.github.io/topf/main/configuration-model/>
 
-<https://www.talos.dev/v1.7/talos-guides/configuration/patching/>
+Within each directory, patches are applied in lexicographical order — prefix
+filenames with a number to make the merge order explicit. Later patches win
+when the same field is set.
 
-## Patch Directories
+- `all/`: patches that are applied to every node
+- `control-plane/`: patches that are applied to control-plane nodes
+- `worker/`: patches that are applied to worker nodes (none yet; the
+  directory is optional and topf tolerates a missing one)
+- `node/<host>/`: patches for a single node, keyed by the `host` value in
+  `topf.yaml`
 
-Under this `patches` directory, there are several sub-directories that can contain patches that are added to the talstomize configuration file.
-Each directory is optional and therefore might not created by default.
+Notes:
 
-- `global/`: patches that are applied to both the controller and worker configurations
-- `controller/`: patches that are applied to the controller configurations
-- `worker/`: patches that are applied to the worker configurations
-
-The `talstomize.yaml` file maps these to the `patches`, `controlplanePatches`, and `workerPatches` keys; per-node overrides go under `nodes.<name>.patches`.
+- `all/00-install-disk.yaml` must stay in sync with the per-node disks: it
+  overrides topf's built-in `/dev/sda` installer default. Its
+  `UnattendedInstallConfig` form is required for Talos >= 1.14 and is
+  mutually exclusive with the deprecated `machine.install` block.
+- `all/01-hostname.yaml.tpl` is a Go template, rendered once per node.
+- Preview the merged result per node with `mise run //talos:render` (writes
+  `talos/rendered/`, which is gitignored).

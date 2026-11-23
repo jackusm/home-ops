@@ -3,3 +3,10 @@ repos:
     rev: v8.24.2
     hooks:
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: check-sops
+        name: check sops encryption
+        entry: mise run //:check-sops
+        language: system
+        files: .+\.sops\.ya?ml$

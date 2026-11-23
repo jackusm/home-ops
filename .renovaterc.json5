@@ -117,9 +117,11 @@
       description: 'Ensure Talos supported upgrade path',
       matchDatasources: [
         'docker',
+        'github-releases',
       ],
       matchPackageNames: [
         'ghcr.io/siderolabs/installer',
+        'siderolabs/talos',
       ],
       separateMajorMinor: true,
       separateMinorPatch: true,

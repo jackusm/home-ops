@@ -13,7 +13,7 @@ kube-prometheus-stack + grafana-operator, modeled on [onedr0p/home-ops](https://
 Alert chain: Prometheus rules → Alertmanager (`AlertmanagerConfig` CR) → Pushover.
 Flux chain: notification-controller → Alertmanager → Pushover.
 Note the Flux chain now depends on Alertmanager being up; if Alertmanager is down, Flux
-failures still show in `task flux:why`.
+failures still show in `kubectl get kustomizations,helmreleases -A`.
 
 Also un-blocked by this: `volsync`'s existing `PrometheusRule` + `GrafanaDashboard` start working
 (rule/dashboards selectors are now release-agnostic; the dashboard attaches to the Grafana instance

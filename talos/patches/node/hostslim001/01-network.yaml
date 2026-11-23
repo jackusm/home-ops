@@ -1,0 +1,13 @@
+# Static network configuration for hostslim001
+machine:
+  network:
+    interfaces:
+      - deviceSelector:
+          hardwareAddr: "00:16:3e:e7:99:9b"
+        dhcp: false
+        addresses:
+          - "2.59.254.159/24"
+        routes:
+          - gateway: "2.59.254.1"
+            network: 0.0.0.0/0
+        mtu: 1500

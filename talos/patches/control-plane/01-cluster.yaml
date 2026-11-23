@@ -1,0 +1,177 @@
+# Control plane Kubernetes component configuration (Talos v1.14 document schema)
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+# Disable the default PodSecurity admission plugin
+# (replaces cluster.apiServer.admissionControl)
+apiVersion: v1alpha1
+kind: KubeAdmissionControlConfig
+name: PodSecurity
+$patch: delete
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+# Extra SANs for the kube-apiserver serving certificate; must live in this
+# document (not cluster.apiServer) because the cluster runs document-mode
+# component configs and rejects the v1alpha1 apiServer block.
+# sops:enc
+certExtraSANs:
+  - ENC[AES256_GCM,data:INaomI0i3EXD,iv:rA1Bs+UeiE9sOSbd4aDhlVxtBAmjlnpGvPqzSDXHbrE=,tag:mraNqirg+HRlT3pnuRtvyQ==,type:str]
+  - ENC[AES256_GCM,data:DKrMaGBFFC1CDHJdJbU58U0s6Q==,iv:CZh8tT4c5SV53ZaLGATsjgGqF4KIOAATulp2TaJa9OE=,tag:fPr9Jee+Ylfb/VIayNrztQ==,type:str]
+extraArgs:
+  # https://kubernetes.io/docs/tasks/extend-kubernetes/configure-aggregation-layer/
+  enable-aggregator-routing: "true"
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+# kube-proxy is replaced by Cilium
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+# CoreDNS is replaced by ExternalDNS
+apiVersion: v1alpha1
+kind: KubeCoreDNSConfig
+enabled: false
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+apiVersion: v1alpha1
+kind: KubeControllerManagerConfig
+extraArgs:
+  bind-address: 0.0.0.0
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+apiVersion: v1alpha1
+kind: KubeSchedulerConfig
+extraArgs:
+  bind-address: 0.0.0.0
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+# etcd metrics endpoint for prometheus scraping (etcd is still configured in
+# the main v1alpha1 document)
+version: v1alpha1
+cluster:
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBORTZlV0NHK2NxYkQrZzNO
+        VXdRSHpIZndKeXJOWXpEWFFIaEtJMFFBc1g0CmErWnN4dVhpNm04dXFIcEE2TzBP
+        Z1RjME9abWVMaVkzMDF5aVRMaXlBbzAKLS0tIGZDNXI5N3lEWGRhcEw4bmZZM242
+        Tm5HSEh4dDkyNTgrZDBQdXhOZDBvK2sKCimSvmAbWiHt7G/ZCMNxbzvNNB0OADRx
+        4EiNX0kIlGwq60SURyCo+fgDhntCHlHn0wbKFJaNC3J312wM9LiMjA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T15:22:17Z"
+  mac: ENC[AES256_GCM,data:I5KN+TbifZgy8a6MzfisXmNUHAVlAH/QscfOItZqEbuoSiGr8ZHGmFYTJmsxDEJB2w6t5us7jg4RyeY6/GtXfBbF/zuhU915uhcbT3rFsSDv6kqEG8RGxCOUCOAP9qB6pfW3aY/8teXx44drTYheNxtDNn/QFE43lsDn6v5/rP8=,iv:lj+ftyjTwOzoa08iy93g7zyKATlLYV5ooY3ldphRBRc=,tag:lGmniV/fvrtW7775zH3vWQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3

@@ -1,0 +1,13 @@
+# Static network configuration for dedirock-33866453
+machine:
+  network:
+    interfaces:
+      - deviceSelector:
+          hardwareAddr: "00:16:3e:bc:83:82"
+        dhcp: false
+        addresses:
+          - "198.12.92.245/24"
+        routes:
+          - gateway: "198.12.92.241"
+            network: 0.0.0.0/0
+        mtu: 1500
