@@ -11,12 +11,9 @@ spec:
   values:
     controllers:
       teldrive:
-        # Single replica: telegram.bot-rotation-backend stays at its
-        # "memory" default. If this is ever scaled beyond one replica,
-        # set TELDRIVE_TELEGRAM_BOT_ROTATION_BACKEND=database so bots are
-        # coordinated cluster-wide; keep at least one workers-on instance
-        # (or split API/worker controllers); and budget
-        # database.max-connections as the AGGREGATE across all replicas.
+        # Single replica: bot rotation uses the in-memory backend, so replicas
+        # can't coordinate. Scaling needs TELDRIVE_TELEGRAM_BOT_ROTATION_BACKEND=database
+        # and per-replica DB connection budgeting.
         pod:
           annotations:
             reloader.stakater.com/auto: "true"
@@ -26,37 +23,25 @@ spec:
               repository: ghcr.io/tgdrive/teldrive
               tag: 2.0.14@sha256:dcc6695a69520fc1769f87cf026a5eb6e85430cbe96297bc222ba6f322bc33e2
             env:
-              # Bind on all interfaces inside the pod. The default
-              # (127.0.0.1:8080) is unreachable from the Service and kubelet
-              # probes; reach control happens via the Service, as in the old
-              # compose setup (loopback + tailscale-IP bindings).
+              # Loopback default is unreachable from Service and probes.
               TELDRIVE_HTTP_ADDRESS:
                 value: 0.0.0.0:8080
-              # Envoy (envoy-external) is teldrive's direct peer; the cluster
-              # pod CIDR covers it (and the cloudflared hop it appends to
-              # X-Forwarded-For). Trusting it lets teldrive honor
-              # X-Forwarded-Proto: https (Secure cookies) and log real client
-              # IPs. Trade-off: any in-cluster pod can spoof XFF — acceptable
-              # single-tenant; add a NetworkPolicy limiting ingress to envoy
-              # pods if that ever bothers you.
+              # Envoy is the ingress peer; trusting it honors X-Forwarded-Proto
+              # for Secure cookies and real client IPs.
               TELDRIVE_HTTP_TRUSTED_PROXIES:
                 value: 10.42.0.0/16
               TELDRIVE_TELEGRAM_CHANNEL_NAME_PREFIX:
                 value: tg
-              # Old config had one key (version 1). Keys live in teldrive-secrets
-              # as "1:<key>"; this must match the highest encrypted version.
+              # Must match the highest key version in teldrive-secrets.
               TELDRIVE_ENCRYPTION_ACTIVE_KEY_VERSION:
                 value: "1"
-              # CNPG-generated connection string; the operator owns this secret.
+              # Owned by the CNPG operator.
               TELDRIVE_DATABASE_URL:
                 valueFrom:
                   secretKeyRef:
                     name: cnpg-main-app
                     key: uri
-              # Per-pod identity in pg_stat_activity. Costs nothing at one
-              # replica; if this ever scales, each instance's connection
-              # pool is distinguishable in Postgres instead of a shared
-              # ambiguous "teldrive-v2" label.
+              # Distinguishes per-pod pools in pg_stat_activity.
               TELDRIVE_DATABASE_APPLICATION_NAME:
                 valueFrom:
                   fieldRef:
@@ -65,9 +50,8 @@ spec:
               - secretRef:
                   name: teldrive-secrets
             probes:
-              # Liveness = "is the HTTP server alive?" Must NOT gate on
-              # Telegram auth — channel init at boot is slow and would look
-              # like a hang, getting the pod killed.
+              # Liveness must not gate on Telegram auth: slow channel init at
+              # boot would look like a hang.
               liveness:
                 enabled: true
                 custom: true
@@ -79,9 +63,8 @@ spec:
                   periodSeconds: 10
                   timeoutSeconds: 3
                   failureThreshold: 3
-              # Readiness = "can this pod serve traffic?" Gates on DB +
-              # Telegram being ready, so the pod stays NotReady during boot
-              # without being killed.
+              # Gates on DB + Telegram so boot stays NotReady instead of
+              # getting killed.
               readiness:
                 enabled: true
                 custom: true
@@ -111,8 +94,7 @@ spec:
         runAsUser: 65534
         runAsGroup: 65534
     persistence:
-      # Scratch space for upload spooling / multipart buffering; the app is
-      # configured purely via env, nothing else is written to disk.
+      # Scratch for upload spooling; the app is configured purely via env.
       tmp:
         type: emptyDir
         globalMounts:

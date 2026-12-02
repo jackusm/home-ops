@@ -25,14 +25,12 @@ spec:
           requests:
             cpu: 10m
             memory: 64Mi
-        # Pick up AlertmanagerConfig CRs from this repo regardless
-        # of release labels
+        # Pick up AlertmanagerConfig CRs from any namespace.
         alertmanagerConfigSelector: {}
-        # Don't scope AlertmanagerConfigs to their namespace only
         alertmanagerConfigMatcherStrategy:
           type: None
 
-    # dashboards are deployed as ConfigMaps for grafana-operator to ingest
+    # Dashboards deploy as ConfigMaps for grafana-operator to ingest.
     grafana:
       enabled: false
       forceDeployDashboards: true
@@ -42,7 +40,7 @@ spec:
           dashboards: grafana
         folder: kps
 
-    # talos: control-plane components not scrapeable as in kubeadm clusters
+    # Control-plane components aren't scrapeable on Talos (unlike kubeadm).
     kubeControllerManager:
       enabled: false
     kubeEtcd:
@@ -71,8 +69,8 @@ spec:
           volumeClaimTemplate:
             metadata:
               labels:
-                # opt the Longhorn volume into the backup-daily recurring job so
-                # the label survives PVC recreation; matches the live volume label
+                # backup-daily recurring-job opt-in; label must survive PVC
+                # recreation.
                 recurring-job.longhorn.io/backup-daily: enabled
             spec:
               accessModes:
@@ -82,9 +80,8 @@ spec:
                 requests:
                   storage: 15Gi
 
-    # kube-state-metrics /livez hits the API; on the worker, brownouts make
-    # that path stall >liveness budget and kubelet kills it (596 restarts).
-    # Give the probe enough budget to ride out short API stalls.
+    # /livez hits the API server; give the probe budget to ride out short
+    # API stalls instead of restart-looping.
     kube-state-metrics:
       livenessProbe:
         timeoutSeconds: 10

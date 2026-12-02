@@ -11,10 +11,8 @@ spec:
   interval: 1h
   values:
     kind: Deployment
-    # Chart default is 500m/256Mi — 26% of hostslim001's 1950m allocatable for a
-    # pod that idles at ~24m and loops every 5 minutes. Requests only affect
-    # scheduling, so a small request cannot throttle it; no CPU limit so bursts
-    # are free.
+    # Chart default request is far above observed idle use; requests only
+    # gate scheduling, so keep it small with no CPU limit.
     resources:
       requests:
         cpu: 10m

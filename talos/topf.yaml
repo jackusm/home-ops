@@ -1,15 +1,11 @@
 clusterName: kubernetes
-# sops:enc — only encrypted field in this file; see .sops.yaml. The zone is
-#ENC[AES256_GCM,data:nqdeMX1kieFkRhTDR9IzFV+eFYKnNT6sQwV6DFzjl8GXeRG2pnlmLmC3NP3PKa3HwR1o3dcpKzfdVv6zq/OKXPscwWlqPU06hNtb,iv:nbPpBQY9omiHj0PDob4fvsxVoCCyMrvYob0wE99E9GQ=,tag:i7BJrW59tVTXWtLPzQpoRA==,type:comment]
-#ENC[AES256_GCM,data:fSo691BbgMarSIBDVj8KpiSp4KdLDYbRP9/C8RAjTWKDiuFbz5pYHw/oBZRVDiEOTWI3eeWYc+gUGSkbTTkRd5xEj0eRlcY5dZS4jQ==,iv:9Ua5ujxNljF082ccAQwrhEeG0joCvXfQ29Q5C6ftIv0=,tag:Le8myDf/0eSeyNLOL8TCZw==,type:comment]
-#ENC[AES256_GCM,data:pIUsVon5l97NSD8N2W/xqEz4fsbeY1iEY2sSBxrUR3RKCKsRk+7G4sVtbLo=,iv:+6i6UJ71i/xY6u0Ox5Idz653fnCA7i5t80o9x2uhY/Y=,tag:nIvV62nBanW5d1z3NQp+eA==,type:comment]
-clusterEndpoint: ENC[AES256_GCM,data:HUfI7iABpWAaT4vh4/Go6VrxX0fCSzKQ9CFuyOS44fo=,iv:C5MNpcCNb7yZNRnt7Q0pLFYbU2gRyrM5RzP2njN9hh8=,tag:x2UIKFzD3WwpK86iz6bvig==,type:str]
+# sops:enc — hides the domain from the repo; mac_only_encrypted keeps renovate's plaintext bumps valid.
+clusterEndpoint: ENC[AES256_GCM,data:uMFTrXx0hum+zWcLGm1EOt4fWdBG8xRIJ1kfLel/pv4=,iv:Ng6/asSy1pCMBSnZB04ZVhmCwF/c3Ra1AO0ZDWDYKc8=,tag:3Gb5xuAQXbPmTWNoZy74Xg==,type:str]
 # renovate: datasource=github-releases depName=siderolabs/talos
 talosVersion: v1.14.4
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.37.2
-# Installer schematic with iscsi-tools + util-linux-tools (required by
-# Longhorn) and qemu-guest-agent, registered with the Talos image factory.
+# Schematic: iscsi-tools + util-linux-tools (Longhorn) + qemu-guest-agent.
 schematicId: 88d1f7a5c4f1d3aba7df787c448c1d3d008ed29cfb34af53fa0df4336a56040b
 # Cluster PKI, sops-encrypted whole-document via .sops.yaml
 secretsPath: secrets.sops.yaml
@@ -28,15 +24,15 @@ sops:
   age:
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1R1ZzamVnVzFPc3NEMFMw
-        aHlHaVhBbmlLMnZUa3YvRGE0MmhqY1lMcXdvCm1jb2ZJN1F5MWdscXZLbkVXRzhq
-        ZDRDNmIwOUpQZXdadEhTbmN3eUxCWmcKLS0tIDZaQ2x0SXBMWE8yVHF1NXd4V1JN
-        WVlra0NGdDZaR0ZoRVFJQTVUcWtNcXcKUs7GmY9ri1v9NjPWrnb+6murWwTHaYMG
-        KOA2RERRS+z5UVvAUCQ38eAHOckwBxhTnSmEWYshAaaNl2G//qqGPg==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBEbHkyZVNNWllGTm1OWktp
+        Q1dTdllReFpFQzE3LzJFK0ZPSk41TVFxeFFBCkt1TVM2TEpVTTZIMVhpREVXVlly
+        VEJZbWhONUIvMDhtZThKSHh0SnB4VlUKLS0tIHRxZ2UyZVRwQ3o0aXo2aWdEUlZr
+        MnByaUZ4V1BJaG1NODNSQ1BNL0crSTQKl2zt9N8LN+Br4pITjNByr1hISoVvl0VI
+        GgBOzcHS25ODiBdno9Ay+2dYVw3utqVDkP6v91gaUPgFMtewrxjYsA==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
   encrypted_comment_regex: sops:enc
-  lastmodified: "2026-11-23T15:22:07Z"
-  mac: ENC[AES256_GCM,data:XWxj4vCsjnJquIpPWqVv1/eax90Qvj2NsFVe4Mnn3DbrbMYKg0XCW2KgPDqxOFE/acURRp6xGLT7tcI7yNgF6oFBKoJzoYxNk/fvtxF1qK3dAsMU3thyoueVWBjz9CtBUOtOGlznRV9aC9GhK+H6EJfRoc35b4ag9z7VTZO2MzY=,iv:6nOlqN0y415QAoHYAhxmKOdLnkp8CYk1YkQNeltSpD8=,tag:BKqPBr11iaOqqHKKuR/pag==,type:str]
+  lastmodified: "2026-11-23T16:01:11Z"
+  mac: ENC[AES256_GCM,data:Dc5aIrV+r1Dvlj2Pxgt6UWqknfoxXcesfrwKAbuOLpglhd4P/a3QYqzDoYpuSPL6UFzhorDJ7T/nLRmHu8TeCtn+Ij5x2mvA1OzVjYpMSBVPYNBt4u94zhJ+XSvmoKbR5YhC/T5O0FUoAH0uhaKwtOcfHAvNFlbXwDvsHNfUXVg=,iv:Ws2MmIPbC60Zxt72iNbyjAh3GoJSYcSOmKLbqu08zmc=,tag:oTF9mf+tFggsdrR9bSjpBg==,type:str]
   mac_only_encrypted: true
   version: 3.13.3

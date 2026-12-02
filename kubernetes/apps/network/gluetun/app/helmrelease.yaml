@@ -26,30 +26,19 @@ spec:
             env:
               TZ: Europe/London
               VPN_SERVICE_PROVIDER: protonvpn
-              FREE_ONLY: yes # gluetun's viper parser accepts yes/no AND on/off
+              FREE_ONLY: "yes"
               SERVER_COUNTRIES: "Netherlands,Norway,Poland,Romania,Switzerland"
-              # --- HTTP proxy: the thing other pods dial ---
               HTTPPROXY: "on"
               HTTPPROXY_LISTENING_ADDRESS: ":8888"
-              # CRITICAL: gluetun's firewall drops ALL inbound on eth0 by
-              # default. Without whitelisting 8888, the kubelet's probes AND
-              # tg-s3-processor's HTTP_PROXY traffic both get silently
-              # blackholed (i/o timeout, not connection refused). The gluetun
-              # wiki explicitly notes FIREWALL_INPUT_PORTS is "needed for
-              # Kubernetes sidecars". This whitelist is load-bearing for the
-              # entire use case, not just the probes.
+              # Firewall drops inbound on eth0 by default; without this the
+              # kubelet probes and proxy traffic are blackholed.
               FIREWALL_INPUT_PORTS: "8888"
             envFrom:
               - secretRef:
-                  name: gluetun-secret # OPENVPN_USER, OPENVPN_PASSWORD
+                  name: gluetun-secret
             probes:
-              # startupProbe gives the slow OpenVPN boot (~30-90s) a wide
-              # window WITHOUT liveness killing it. Until startup passes,
-              # liveness/readiness don't run at all. 30 failures x 10s = 5 min.
-              # NOTE: gluetun binds 8888 at STARTUP, before the tunnel is fully
-              # up, so TCP-8888-open means "proxy listener ready" rather than
-              # strictly "VPN established". gluetun self-heals the tunnel via
-              # its own internal healthcheck regardless.
+              # OpenVPN boot takes minutes; startupProbe shields liveness
+              # from killing the pod during it.
               startup:
                 enabled: true
                 custom: true
@@ -77,17 +66,13 @@ spec:
                   periodSeconds: 10
                   timeoutSeconds: 3
                   failureThreshold: 3
-            # gluetun needs NET_ADMIN to build the tunnel + iptables rules and
-            # runs as root, so this container is the deliberate exception to the
-            # repo's runAsNonRoot:65534 / drop-ALL norm. Do NOT add
-            # readOnlyRootFilesystem: gluetun writes to /gluetun and /tmp.
+            # NET_ADMIN + root + writable fs (tunnel setup, /gluetun writes)
+            # — deliberate exception to the repo's runAsNonRoot norm.
             securityContext:
               capabilities:
                 add: ["NET_ADMIN"]
             resources:
-              # 512Mi: gluetun spikes at boot writing /gluetun/servers.json
-              # with ~20,901 hardcoded servers + DNS-over-TLS cache. 256Mi
-              # got OOMKilled (exit 137) reproducibly during that load.
+              # Boot-time servers.json write spikes; 256Mi OOMKills.
               requests:
                 cpu: 50m
                 memory: 256Mi
@@ -97,9 +82,7 @@ spec:
       securityContext:
         runAsNonRoot: false
         runAsUser: 0
-    # ClusterIP Service (default type) == the k8s equivalent of compose's
-    # `127.0.0.1:8888:8888`: reachable from inside the cluster only, NOT from
-    # the host/LAN/internet. Other pods dial http://gluetun.network.svc.cluster.local:8888
+    # ClusterIP: reachable from inside the cluster only.
     service:
       app:
         ports:

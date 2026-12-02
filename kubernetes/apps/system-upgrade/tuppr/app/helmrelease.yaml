@@ -11,18 +11,17 @@ spec:
   interval: 1h
   values:
     replicaCount: 2
-    # BestEffort pods are the first eviction candidates on a loaded node, and
-    # these were being evicted mid-upgrade.
+    # BestEffort pods are the first eviction candidates under memory
+    # pressure, which previously landed mid-upgrade.
     resources:
       requests:
         cpu: 25m
         memory: 64Mi
       limits:
         memory: 256Mi
-    # Chart defaults are 1s timeouts. On a busy node the probe exceeds that,
-    # the container is killed, and with it goes the validating webhook endpoint
-    # ("no endpoints available for service tuppr-webhook-service"), which then
-    # blocks every TalosUpgrade/KubernetesUpgrade update including Tuppr's own.
+    # Chart default 1s probe timeout kill-loops the container under node
+    # load, taking the validating webhook (and every upgrade CR update)
+    # down with it.
     livenessProbe:
       httpGet:
         path: /healthz

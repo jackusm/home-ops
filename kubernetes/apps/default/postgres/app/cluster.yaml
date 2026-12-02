@@ -8,11 +8,9 @@ spec:
   # single instance; scale to 3 when the cluster grows
   instances: 1
   primaryUpdateStrategy: unsupervised
-  # pin PG18: pg_dump inside the pod must be >= the source server major when
-  # importing, and the compose teldrive source ships postgres:18
+  # pg_dump major must be >= the source server's when importing.
   imageName: ghcr.io/cloudnative-pg/postgresql:18
-  # pin to the worker node: control-plane nodes stay stateless;
-  # revisit as the cluster grows
+  # Stateful workload pinned off the control plane.
   affinity:
     nodeAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
@@ -35,8 +33,7 @@ spec:
         barmanObjectName: postgres-main-barman
   bootstrap:
     initdb:
-      # names mirror the compose source so the teldrive app URL is a drop-in:
-      # postgres://teldrive:<pw from secret cnpg-main-app>@cnpg-main-rw:5432/teldrive
+      # Names mirror the compose source so the app URL is a drop-in.
       database: teldrive
       owner: teldrive
       import:
@@ -45,8 +42,7 @@ spec:
           - teldrive
         source:
           externalCluster: teldrive-source
-  # consumed once at bootstrap; bootstrap and externalClusters are immutable
-  # CRD fields — the block stays in git (inert) after the import completes
+  # Immutable CRD fields; the block stays in git (inert) after the import.
   externalClusters:
     - name: teldrive-source
       connectionParameters:
@@ -54,7 +50,7 @@ spec:
         port: "5432"
         user: teldrive
         dbname: teldrive
-        # compose postgres ships without TLS; use `require` if yours terminates it
+        # Source has no TLS endpoint.
         sslmode: disable
       password:
         name: teldrive-source-superuser

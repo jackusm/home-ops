@@ -30,12 +30,9 @@ spec:
           app.kubernetes.io/name: flux
       kustomize:
         patches:
-          # Leader-election tuning: default renew deadline exits the
-          # controller whenever a worker<->API brownout outlasts it, and the
-          # resulting restart storm starves the apiserver. Single-replica
-          # deployments have no standby to fail over to, so ride out flaps.
-          # NOTE: flags are --leader-election-*, NOT --leader-elect-* (those
-          # are rejected as unknown); controllers have no env-var config.
+          # Renew deadline must outlast worker<->API flaps: a restart storm
+          # starves the apiserver. Flags are --leader-election-*
+          # (--leader-elect-* is rejected as unknown).
           - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
@@ -49,8 +46,7 @@ spec:
             target:
               kind: Deployment
               name: (source|kustomize|helm|notification)-controller
-          - # Increase the number of workers
-            patch: |
+          - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --concurrent=10
@@ -60,8 +56,7 @@ spec:
             target:
               kind: Deployment
               name: (kustomize-controller|helm-controller|source-controller)
-          - # Increase the memory limits
-            patch: |
+          - patch: |
               apiVersion: apps/v1
               kind: Deployment
               metadata:
@@ -77,20 +72,17 @@ spec:
             target:
               kind: Deployment
               name: (kustomize-controller|helm-controller|source-controller)
-          - # Right-size requests: 100m each was 2-4x observed use (24-54m) on a
-            # 1950m node. Requests only gate scheduling; no CPU limit is set.
-            patch: |-
+          # Request was 2-4x observed use; no CPU limit by design.
+          - patch: |-
               - op: replace
                 path: /spec/template/spec/containers/0/resources/requests/cpu
                 value: 50m
             target:
               kind: Deployment
               name: (source|kustomize|helm|notification)-controller
-          - # A 1s probe timeout turns a loaded node into a restart loop, and a
-            # restarting source-controller means every Kustomization fails to
-            # download its artifact ("connect: connection refused" on the
-            # service ClusterIP) until the probe backs off.
-            patch: |-
+          # 1s probe timeout turns node load into a restart loop, stalling
+          # artifact downloads for every Kustomization behind it.
+          - patch: |-
               - op: replace
                 path: "/spec/template/spec/containers/0/\
                   livenessProbe/timeoutSeconds"
@@ -110,8 +102,8 @@ spec:
             target:
               kind: Deployment
               name: (source|kustomize|helm|notification)-controller
-          - # Enable in-memory kustomize builds
-            patch: |
+          # In-memory kustomize builds
+          - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --concurrent=20
@@ -124,8 +116,8 @@ spec:
             target:
               kind: Deployment
               name: kustomize-controller
-          - # Enable Helm repositories caching
-            patch: |
+          # Helm repository caching
+          - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --helm-cache-max-size=10
@@ -138,8 +130,8 @@ spec:
             target:
               kind: Deployment
               name: source-controller
-          - # Flux near OOM detection for Helm
-            patch: |
+          # Near-OOM detection for Helm
+          - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --feature-gates=OOMWatch=true
@@ -152,41 +144,41 @@ spec:
             target:
               kind: Deployment
               name: helm-controller
-          - # Disable chart digest tracking
-            patch: |
+          # Disable chart digest tracking
+          - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --feature-gates=DisableChartDigestTracking=true
             target:
               kind: Deployment
               name: helm-controller
-          - # Controller-level SOPS decryption
-            patch: |
+          # Controller-level SOPS decryption
+          - patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --sops-age-secret=sops-age
             target:
               kind: Deployment
               name: kustomize-controller
-          - # Watch configmaps and secrets attached to HelmReleases and
-            # Kustomizations
-            patch: |-
+          # Reconcile ConfigMaps/Secrets attached to HelmReleases and
+          # Kustomizations
+          - patch: |-
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --watch-configs-label-selector=owner!=helm
             target:
               kind: Deployment
               name: (helm-controller|kustomize-controller)
-          - # Cancel health checks on new Kustomizations revisions
-            patch: |-
+          # Cancel health checks on new Kustomization revisions
+          - patch: |-
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --feature-gates=CancelHealthCheckOnNewRevision=true
             target:
               kind: Deployment
               name: kustomize-controller
-          - # Raise kubelet eviction rank above Burstable pods
-            patch: |-
+          # Eviction rank above Burstable pods
+          - patch: |-
               - op: add
                 path: /spec/template/spec/priorityClassName
                 value: system-cluster-critical

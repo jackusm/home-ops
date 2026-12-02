@@ -1,24 +1,22 @@
-# Extra certificate subject alternative names for the machine's certificate
-# (APId/etcd). Valid on all nodes; kube-apiserver SANs are handled per-role in
-# control-plane/01-cluster.yaml.
+# Machine cert SANs (APId/etcd); kube-apiserver SANs live in control-plane/02-apiserver.yaml.
 # sops:enc
 machine:
   certSANs:
-    - ENC[AES256_GCM,data:yewmbuF+FAh3,iv:EACDeaRNK80OBXoXHMsZNiNF0RVbOXVqDOEPKcjs4ig=,tag:6sHoy/n/ipnJbWLmI9+kqQ==,type:str]
-    - ENC[AES256_GCM,data:AJf+SN7kf0eqwZnYjgoD0ugoYQ==,iv:arxoGx75ImWsRjkJgA8qvmh6HOh7dSPzSl1/o2Tg2Lg=,tag:Y1WWZWso0MqvWrM/5Sdeew==,type:str]
+    - ENC[AES256_GCM,data:w1XHY5qZLWKI,iv:jzCG3cLVm8hxyVu76SQDXgy5q5/DoCSH6Jqkg5ylc40=,tag:C6MlG01xFZMxQaizlR0VGg==,type:str]
+    - ENC[AES256_GCM,data:emw3J5T5c5jVS4caeFVTZt9Shg==,iv:pG276B3+43h7xrmLZdF4jIDC55F24c0qIupFW3N+F+c=,tag:9yGnWgsZjPWgk2elJs4Tlg==,type:str]
 sops:
   age:
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBhU3JWbjdQUGVmak1CNm5V
-        dmJtUnJvOUdjNDI4T2ZYRjdsZnVVWlpQL3pzCldId0pJdGhPbmVGcDl0Vm1mbUVw
-        VCtvaUdsRnhtYUxwMHhjcFQ3bkNJL2sKLS0tIE0rTGN4QlJrT0EvZFpLWEkzajRs
-        QTJ6dXdYMnpONUh6NUdoaDBpdVcvbzAK62Yx3ZQqbryu8fbyEf5K1WA578jo9yBe
-        BBddyNeenvzPnyv+pM1cfyFYYBBNJwjqEZTyiPi8uN8HmHCToBqhCw==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBva1VSWVU1WjlQTTg1Y09L
+        dTlTV1hoWkZpWXVCbGdmR2pzNGZUdEFmRXljClc2KytTcEJKZzlwdmkxU2hvL0Np
+        cEFBdWlxZStGQzRUbGgxMzFnS3VqYUEKLS0tIFhRM1laWUh5cGRmWll1T1hQc0kz
+        cENnZjVqWlNiNFZDZzcwK3hmbmVNWFEK/eEfkx8FerSfgjdThrprtveXDCVz2xus
+        WdNOO45rEvvSU3fKeuTLvYGCsJjNmy891iFxgo7Wj3BGa5RoC0oIhw==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
   encrypted_comment_regex: sops:enc
-  lastmodified: "2026-11-23T15:22:17Z"
-  mac: ENC[AES256_GCM,data:7lpuRzk6NJFNsJdm19xFHRfcC7uhakvZkFHBj3TgioCbtTl2CSSJM8a4wy9E8+oDs5ry5xLB4uWrktRjrXkACoFlV/IxKiUEoxyz2c5g2vbloGhfLTJk3uLWBTCe68X1ZsCg6mO5PclmV4NHARCeg79VmCz49tD9H0UcTZi4V48=,iv:SbXKSrdaUPWmxtX6VQi1+z7GDLYOvryoPP4t8mvwrxs=,tag:W32Gc1reyJW33IkQdC7aLA==,type:str]
+  lastmodified: "2026-11-23T16:01:11Z"
+  mac: ENC[AES256_GCM,data:qUeWLXeEIITiwy3nziT0Tk8tFa8iTAfm+iwu93U831C9CjlNLOA8/F7rg9L1nDdYDpbTR4ebzdwg37oYyhc0n+MpZxXx5JI/6dE8R0i6vltcjeVUqmY6Krzik9I0wC7hgSSNgtC9NrV4aInpB7Hb0mnWeuESRzPWoPKmEieNn3M=,iv:JMjKYnAZeXvklnKxroI5eQIk156O6uFjvM2FSgwsiCc=,tag:EbTHHqeqBcUGA15YcVQ19Q==,type:str]
   mac_only_encrypted: true
   version: 3.13.3

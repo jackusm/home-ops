@@ -60,8 +60,7 @@ spec:
   persistentVolumeClaim:
     metadata:
       labels:
-        # opt the Longhorn volume into the backup-daily recurring job so the
-        # label survives PVC recreation; matches the live volume label
+        # backup-daily recurring-job opt-in; label must survive PVC recreation.
         recurring-job.longhorn.io/backup-daily: enabled
     spec:
       accessModes:

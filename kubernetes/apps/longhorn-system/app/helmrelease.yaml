@@ -20,9 +20,8 @@ spec:
       # SCs are shipped explicitly in storageclass.yaml
       defaultClass: false
     defaultSettings:
-      # replica data on the node's ephemeral storage via the user-volume bind
-      # mount (talos/patches/global/machine-longhorn.yaml); /var/lib/longhorn is
-      # not used on Talos 1.14+ (extraMounts removed upstream)
+      # Ephemeral-disk bind mount from talos/patches/all/machine-longhorn.yaml;
+      # /var/lib/longhorn is unused on Talos >= 1.14.
       defaultDataPath: /var/mnt/longhorn
       # no over-provisioning: replica capacity must fit the smallest node disk
       storageOverProvisioningPercentage: 100
@@ -33,7 +32,6 @@ spec:
       autoCleanupSystemGeneratedSnapshot: true
       v1DataEngine: true
     defaultBackupStore:
-      # bucket + region from longhorn-backup-vars; endpoint + keys flow into
-      # longhorn-backup-secret from the same file
+      # Bucket/region from longhorn-backup-vars.
       backupTarget: s3://${S3_BUCKET}@${S3_REGION}/
       backupTargetCredentialSecret: longhorn-backup-secret

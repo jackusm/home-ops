@@ -1,7 +1,6 @@
 ---
-# Ported from onedr0p/home-ops: kube-state-metrics customResourceState metrics for Flux resources.
-# Consumed by the kube-prometheus-stack HelmRelease via valuesFrom (flux-metrics-configmap).
-# Powers the gotk_resource_info metric used by the FluxResourceNotReady alert and dashboards.
+# kube-state-metrics customResourceState metrics for Flux resources.
+# Consumed via valuesFrom (flux-metrics-configmap); powers gotk_resource_info.
 kube-state-metrics:
   rbac:
     extraRules:

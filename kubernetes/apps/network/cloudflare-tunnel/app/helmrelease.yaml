@@ -75,10 +75,10 @@ spec:
                 originRequest:
                   proxyType: socks
                 service: tcp://kubernetes.default.svc.cluster.local:443
-              # tg-s3 processor: single shared route for all processor pods.
+              # Single shared route for all processor pods.
               - hostname: "processor.s3.${SECRET_DOMAIN}"
                 service: http://tg-s3-processor.default.svc.cluster.local:3000
-              # Existing HTTP ingress
+              # Wildcard: Envoy ingress
               - hostname: "*.${SECRET_DOMAIN}"
                 originRequest:
                   http2Origin: true

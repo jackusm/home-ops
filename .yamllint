@@ -3,6 +3,10 @@
 # reflowing them corrupts the encryption envelope
 ignore: |
   *.sops.yaml
+  talos/topf.yaml
+  talos/patches/all/02-cert-sans.yaml
+  talos/patches/control-plane/02-apiserver.yaml
+  talos/patches/node/dedirock-33866453/02-swap.yaml
 
 extends: default
 

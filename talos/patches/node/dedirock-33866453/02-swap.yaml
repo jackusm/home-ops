@@ -1,0 +1,99 @@
+# Swap + zswap: https://docs.siderolabs.com/talos/v1.14/configure-your-talos-cluster/storage-and-disk-management/swap
+apiVersion: v1alpha1
+kind: SwapVolumeConfig
+name: swap1
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/vda"
+  minSize: 4GiB
+  maxSize: 4GiB
+# LUKS2: swap is plaintext memory pages on disk otherwise. Passphrase is sops-encrypted.
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      static:
+        # sops:enc
+        passphrase: ENC[AES256_GCM,data:Q9k748OTYkYVtl2cfNQ9gBDHdjJzMy/K0Nr6O+TuMKCmv03nM5RTIbTOluQ=,iv:qKkGSmpmwOtjZ/bUbECWvTjrTKPJVJlS/741qeoP2mg=,tag:axftnt/N6smBrr/Xj/N2QQ==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNMWNQS3pRNWlkcHJvL1BP
+        K3dYc2loV0VTNUloemowakQvR094UzRmVEVvCmNrN3NTeUY3WjNiNTAzZ2s5dlJ6
+        OVdxSkg3bk4zbGlNdUVHU2gyZThkelEKLS0tIHVzTnk2T2REWDkzaUExN0pIRUF0
+        Rm1OU0NwQ29rVGpDQU8yZVR3aXJPZU0KATQbkptwQm9FQEQt1tNEBjPw8zP1ZrEE
+        d21HiONI7cgxWsCMzsezvO9FNpvoce7WYmRmMiiUJrFf2PctSAMLIg==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T17:52:24Z"
+  mac: ENC[AES256_GCM,data:PPL5nc0WBywBJCAnfgOcJ0HETl3gH38cJVYQrM+Kz9XHvQz5N6rDSGXaZyZemL2D2sI7Rd3rXqf2oyRYBrSBNIPuZBsq2m0husgNSwwrDhfeARE4JQz/Yk3Hq9k81QoLCdXz+NaiNlvcE0k9DfqlqI/m0PZiDhdeUR5Jo6npR9I=,iv:zB1CPJFfqH/w/92O2DHMft6n8yFXWLJ8DhpyKkgRGao=,tag:UmtM5JK/z5B8nbUW2Soa3Q==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+apiVersion: v1alpha1
+kind: ZswapConfig
+maxPoolPercent: 20
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNMWNQS3pRNWlkcHJvL1BP
+        K3dYc2loV0VTNUloemowakQvR094UzRmVEVvCmNrN3NTeUY3WjNiNTAzZ2s5dlJ6
+        OVdxSkg3bk4zbGlNdUVHU2gyZThkelEKLS0tIHVzTnk2T2REWDkzaUExN0pIRUF0
+        Rm1OU0NwQ29rVGpDQU8yZVR3aXJPZU0KATQbkptwQm9FQEQt1tNEBjPw8zP1ZrEE
+        d21HiONI7cgxWsCMzsezvO9FNpvoce7WYmRmMiiUJrFf2PctSAMLIg==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T17:52:24Z"
+  mac: ENC[AES256_GCM,data:PPL5nc0WBywBJCAnfgOcJ0HETl3gH38cJVYQrM+Kz9XHvQz5N6rDSGXaZyZemL2D2sI7Rd3rXqf2oyRYBrSBNIPuZBsq2m0husgNSwwrDhfeARE4JQz/Yk3Hq9k81QoLCdXz+NaiNlvcE0k9DfqlqI/m0PZiDhdeUR5Jo6npR9I=,iv:zB1CPJFfqH/w/92O2DHMft6n8yFXWLJ8DhpyKkgRGao=,tag:UmtM5JK/z5B8nbUW2Soa3Q==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+# Required: kubelet refuses to start with swap on unless LimitedSwap.
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  memorySwap:
+    swapBehavior: LimitedSwap
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNMWNQS3pRNWlkcHJvL1BP
+        K3dYc2loV0VTNUloemowakQvR094UzRmVEVvCmNrN3NTeUY3WjNiNTAzZ2s5dlJ6
+        OVdxSkg3bk4zbGlNdUVHU2gyZThkelEKLS0tIHVzTnk2T2REWDkzaUExN0pIRUF0
+        Rm1OU0NwQ29rVGpDQU8yZVR3aXJPZU0KATQbkptwQm9FQEQt1tNEBjPw8zP1ZrEE
+        d21HiONI7cgxWsCMzsezvO9FNpvoce7WYmRmMiiUJrFf2PctSAMLIg==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T17:52:24Z"
+  mac: ENC[AES256_GCM,data:PPL5nc0WBywBJCAnfgOcJ0HETl3gH38cJVYQrM+Kz9XHvQz5N6rDSGXaZyZemL2D2sI7Rd3rXqf2oyRYBrSBNIPuZBsq2m0husgNSwwrDhfeARE4JQz/Yk3Hq9k81QoLCdXz+NaiNlvcE0k9DfqlqI/m0PZiDhdeUR5Jo6npR9I=,iv:zB1CPJFfqH/w/92O2DHMft6n8yFXWLJ8DhpyKkgRGao=,tag:UmtM5JK/z5B8nbUW2Soa3Q==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
+---
+machine:
+  sysctls:
+    # Eager swap-out feeds zswap.
+    vm.swappiness: "130"
+    # No swap read-ahead.
+    vm.page-cluster: "0"
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNMWNQS3pRNWlkcHJvL1BP
+        K3dYc2loV0VTNUloemowakQvR094UzRmVEVvCmNrN3NTeUY3WjNiNTAzZ2s5dlJ6
+        OVdxSkg3bk4zbGlNdUVHU2gyZThkelEKLS0tIHVzTnk2T2REWDkzaUExN0pIRUF0
+        Rm1OU0NwQ29rVGpDQU8yZVR3aXJPZU0KATQbkptwQm9FQEQt1tNEBjPw8zP1ZrEE
+        d21HiONI7cgxWsCMzsezvO9FNpvoce7WYmRmMiiUJrFf2PctSAMLIg==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  encrypted_comment_regex: sops:enc
+  lastmodified: "2026-11-23T17:52:24Z"
+  mac: ENC[AES256_GCM,data:PPL5nc0WBywBJCAnfgOcJ0HETl3gH38cJVYQrM+Kz9XHvQz5N6rDSGXaZyZemL2D2sI7Rd3rXqf2oyRYBrSBNIPuZBsq2m0husgNSwwrDhfeARE4JQz/Yk3Hq9k81QoLCdXz+NaiNlvcE0k9DfqlqI/m0PZiDhdeUR5Jo6npR9I=,iv:zB1CPJFfqH/w/92O2DHMft6n8yFXWLJ8DhpyKkgRGao=,tag:UmtM5JK/z5B8nbUW2Soa3Q==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3

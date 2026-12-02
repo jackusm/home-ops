@@ -11,20 +11,10 @@ spec:
   values:
     controllers:
       tg-s3-processor:
-        # DaemonSet: exactly one pod per schedulable node, by construction.
-        # This is what we actually want — "1 pod on every node, never
-        # co-located, auto-tracks node count" — with no replicas to tune and
-        # no podAntiAffinity (a DaemonSet can't place two pods on one node).
-        #
-        # Update strategy is ignored for DaemonSets per app-template docs;
-        # the cluster default (RollingUpdate, maxUnavailable: 1) updates one
-        # node at a time, so on a 2-node cluster >= 1 pod stays up.
-        #
-        # NOTE on the prior Deployment attempt: app-template's rollingUpdate
-        # block reads .surge / .unavailable (NOT .maxSurge / .maxUnavailable).
-        # The k8s-native key names silently dropped the whole block, leaving
-        # the default maxSurge:25% which surged a new pod before any old pod
-        # was killed -> hard anti-affinity deadlock on a 2-node cluster.
+        # DaemonSet: one pod per node by construction, so no podAntiAffinity.
+        # app-template reads .surge/.unavailable (not maxSurge/maxUnavailable);
+        # wrong keys silently fall back to a surge that deadlocks against
+        # hard anti-affinity.
         type: daemonset
         pod:
           annotations:
@@ -36,20 +26,14 @@ spec:
               tag: 0.7.5@sha256:11669b43ff52502268a10fe7f90df703a720d6060b975ec870bfb4bed117f403
             env:
               PORT: &port 3000
-              # config, not secret material; explicit env wins over envFrom,
-              # so the stale placeholder key in the synced secret is ignored.
-              # Worker URL is https://s3.$DOMAIN per the 2026-08-16 cutover
-              # (deploy.sh / processor-registry.ts derivation); the Bitwarden
-              # migration briefly pinned tg-s3.$SECRET_DOMAIN here, which has
-              # no DNS record and put the register loop in a crashloop.
+              # Config, not secret material; explicit env wins over envFrom.
               WORKER_URL: "https://s3.${SECRET_DOMAIN}"
             envFrom:
               - secretRef:
                   name: tg-s3-processor-secret
             probes:
-              # Liveness = "is the HTTP server alive?" Must NOT gate on bot
-              # auth — that's a 2+ min boot and would look like a hang. /health
-              # should return 200 the moment the server is listening.
+              # Liveness must not gate on bot auth: multi-minute boot would
+              # look like a hang.
               liveness:
                 enabled: true
                 custom: true
@@ -61,9 +45,7 @@ spec:
                   periodSeconds: 10
                   timeoutSeconds: 3
                   failureThreshold: 3
-              # Readiness = "can this pod serve traffic?" Gates on bots being
-              # authed via /ready, so the pod stays NotReady during boot without
-              # getting killed.
+              # Gates on bot auth so boot stays NotReady instead of killed.
               readiness:
                 enabled: true
                 custom: true
@@ -80,17 +62,15 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: {drop: ["ALL"]}
             resources:
-              # DaemonSet: this cost is paid on every node.
+              # Cost paid on every node.
               requests:
                 cpu: 25m
                 memory: 128Mi
               limits:
                 memory: 512Mi
     defaultPodOptions:
-      # No podAntiAffinity needed: a DaemonSet places exactly one pod per
-      # node, so co-location is structurally impossible. DaemonSets also
-      # won't land on NoSchedule-tainted control-plane nodes unless we add
-      # tolerations, matching the old Deployment's scheduling surface.
+      # DaemonSets can't co-locate pods; the control-plane taint keeps it
+      # worker-only.
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
