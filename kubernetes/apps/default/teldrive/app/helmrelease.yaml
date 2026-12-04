@@ -79,7 +79,7 @@ spec:
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
-              capabilities: {drop: ["ALL"]}
+              capabilities: { drop: ["ALL"] }
             resources:
               requests:
                 cpu: 50m
@@ -98,7 +98,7 @@ spec:
       tmp:
         type: emptyDir
         globalMounts:
-          - path: /tmp
+          - path: /var/cache/teldrive
     service:
       app:
         controller: teldrive
