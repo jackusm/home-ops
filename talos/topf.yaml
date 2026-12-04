@@ -2,7 +2,7 @@ clusterName: kubernetes
 # sops:enc — hides the domain from the repo; mac_only_encrypted keeps renovate's plaintext bumps valid.
 clusterEndpoint: ENC[AES256_GCM,data:uMFTrXx0hum+zWcLGm1EOt4fWdBG8xRIJ1kfLel/pv4=,iv:Ng6/asSy1pCMBSnZB04ZVhmCwF/c3Ra1AO0ZDWDYKc8=,tag:3Gb5xuAQXbPmTWNoZy74Xg==,type:str]
 # renovate: datasource=github-releases depName=siderolabs/talos
-talosVersion: v1.14.4
+talosVersion: v1.14.7
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.37.2
 # Schematic: iscsi-tools + util-linux-tools (Longhorn) + qemu-guest-agent.
