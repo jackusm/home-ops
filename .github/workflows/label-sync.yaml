@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Sync Labels
-        uses: EndBug/label-sync@2f0dca846207aa9095344c7aa7d3574d81ab0833 # main
+        uses: EndBug/label-sync@6c8eb64adc001cf9874005c9836efc4a7ba13c04 # main
         with:
           config-file: .github/labels.yaml
           delete-other-labels: true
