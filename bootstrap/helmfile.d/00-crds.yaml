@@ -18,7 +18,7 @@ releases:
   - name: envoy-gateway
     namespace: network
     chart: oci://mirror.gcr.io/envoyproxy/gateway-helm
-    version: v1.10.0
+    version: v1.10.1
 
 # kube-prometheus-stack deliberately absent: its CRDs ship in the chart's
 # crds subchart and upgrade with the release (chart default crds.enabled: true)
