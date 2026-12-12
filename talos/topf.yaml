@@ -4,7 +4,7 @@ clusterEndpoint: ENC[AES256_GCM,data:uMFTrXx0hum+zWcLGm1EOt4fWdBG8xRIJ1kfLel/pv4
 # renovate: datasource=github-releases depName=siderolabs/talos
 talosVersion: v1.14.7
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetesVersion: v1.37.3
+kubernetesVersion: v1.37.4
 # Schematic: iscsi-tools + util-linux-tools (Longhorn) + qemu-guest-agent.
 schematicId: 88d1f7a5c4f1d3aba7df787c448c1d3d008ed29cfb34af53fa0df4336a56040b
 # Cluster PKI, sops-encrypted whole-document via .sops.yaml
