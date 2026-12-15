@@ -25,7 +25,7 @@ reclaimPolicy: Delete
 allowVolumeExpansion: true
 parameters:
   numberOfReplicas: "2"  # survives one node loss
-  dataLocality: best-effort  # keep one replica local when possible
+  # dataLocality inherited from global default (helmrelease defaultDataLocality)
   staleReplicaTimeout: "2880"
   fromBackup: ""
   fsType: "ext4"

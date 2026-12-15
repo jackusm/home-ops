@@ -20,6 +20,8 @@ spec:
       # SCs are shipped explicitly in storageclass.yaml
       defaultClass: false
     defaultSettings:
+      # global tier default; SCs only override with strict-local
+      defaultDataLocality: best-effort
       # Ephemeral-disk bind mount from talos/patches/all/machine-longhorn.yaml;
       # /var/lib/longhorn is unused on Talos >= 1.14.
       defaultDataPath: /var/mnt/longhorn
