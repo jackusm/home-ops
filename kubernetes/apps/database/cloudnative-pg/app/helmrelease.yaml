@@ -6,6 +6,8 @@ metadata:
   name: cloudnative-pg
 spec:
   interval: 1h
+  # default 30s chokes image pulls during upgrades
+  timeout: 5m
   chart:
     spec:
       chart: cloudnative-pg
