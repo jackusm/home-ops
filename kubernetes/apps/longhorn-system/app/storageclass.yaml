@@ -9,6 +9,7 @@ reclaimPolicy: Delete
 allowVolumeExpansion: true
 parameters:
   numberOfReplicas: "1"  # lossy/regenerable data (metrics), or CNPG-managed data
+  dataLocality: strict-local  # app replicates (CNPG); fail if local replica impossible
   staleReplicaTimeout: "2880"
   fromBackup: ""
   fsType: "ext4"
@@ -24,6 +25,7 @@ reclaimPolicy: Delete
 allowVolumeExpansion: true
 parameters:
   numberOfReplicas: "2"  # survives one node loss
+  dataLocality: best-effort  # keep one replica local when possible
   staleReplicaTimeout: "2880"
   fromBackup: ""
   fsType: "ext4"
