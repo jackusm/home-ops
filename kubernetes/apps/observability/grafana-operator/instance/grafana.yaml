@@ -68,5 +68,5 @@ spec:
       storageClassName: longhorn-standard
       resources:
         requests:
-          storage: 10Gi
+          storage: 2Gi
   disableDefaultSecurityContext: All

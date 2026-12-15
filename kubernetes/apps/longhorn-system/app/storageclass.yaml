@@ -11,8 +11,6 @@ parameters:
   numberOfReplicas: "1"  # lossy/regenerable data (metrics), or CNPG-managed data
   dataLocality: strict-local  # app replicates (CNPG); fail if local replica impossible
   staleReplicaTimeout: "2880"
-  fromBackup: ""
-  fsType: "ext4"
 ---
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
@@ -24,9 +22,7 @@ provisioner: driver.longhorn.io
 reclaimPolicy: Delete
 allowVolumeExpansion: true
 parameters:
-  numberOfReplicas: "2"  # survives one node loss
+  # replicas: inherited from global default (3 across both nodes)
   # dataLocality inherited from global default (helmrelease defaultDataLocality)
   staleReplicaTimeout: "2880"
-  fromBackup: ""
-  fsType: "ext4"
   recurringJobSelector: '[{ "name": "backup-daily", "isGroup": false }]'
