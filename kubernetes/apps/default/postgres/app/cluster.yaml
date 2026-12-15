@@ -23,6 +23,10 @@ spec:
   storage:
     size: 10Gi
     storageClass: longhorn-single
+  walStorage:
+    # dedicated WAL volume; cannot be removed once added
+    size: 4Gi
+    storageClass: longhorn-single
   monitoring:
     enablePodMonitor: true
   plugins:
