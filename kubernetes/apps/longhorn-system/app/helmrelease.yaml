@@ -6,6 +6,8 @@ metadata:
   name: longhorn
 spec:
   interval: 1h
+  # upgrades roll managers+engines across nodes; 5m default aborts mid-roll
+  timeout: 30m
   chart:
     spec:
       chart: longhorn
