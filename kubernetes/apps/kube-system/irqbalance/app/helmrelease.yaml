@@ -18,6 +18,13 @@ spec:
             image:
               repository: ghcr.io/home-operations/irqbalance
               tag: 1.9.5@sha256:c83a571c3759947288b98a60ca65ce12ec65a54622250d61cf0790841dc0d956
+            # irqbalance exits on single-cpu hosts; idle there instead
+            command:
+              - /bin/sh
+              - -ec
+              - |
+                [ "$(nproc)" -gt 1 ] || exec tail -f /dev/null
+                exec /usr/sbin/irqbalance --foreground
             resources:
               requests:
                 cpu: 10m
