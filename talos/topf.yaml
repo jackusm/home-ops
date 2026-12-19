@@ -11,14 +11,14 @@ schematicId: 88d1f7a5c4f1d3aba7df787c448c1d3d008ed29cfb34af53fa0df4336a56040b
 secretsPath: secrets.sops.yaml
 patchesDir: patches
 nodes:
+  - host: vpshosting001
+    ip: 107.175.89.132
+    role: worker
   - host: hostslim001
     ip: 2.59.254.159
     role: control-plane
   - host: deluxhost0001
     ip: 148.135.207.246
-    role: worker
-  - host: dedirock-33866453
-    ip: 198.12.92.245
     role: worker
 sops:
   age:

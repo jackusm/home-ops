@@ -1,0 +1,6 @@
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+# Keep CP role, drop the NoSchedule taint so general workloads can land here.
+taints:
+    node-role.kubernetes.io/control-plane:
+        $patch: delete

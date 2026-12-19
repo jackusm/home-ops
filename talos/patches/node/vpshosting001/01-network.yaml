@@ -1,0 +1,13 @@
+# Static network configuration for vpshosting001
+machine:
+  network:
+    interfaces:
+      - deviceSelector:
+          hardwareAddr: "00:16:3e:f4:9a:8c"
+        dhcp: false
+        addresses:
+          - "107.175.89.132/26"
+        routes:
+          - gateway: "107.175.89.129"
+            network: 0.0.0.0/0
+        mtu: 1500
