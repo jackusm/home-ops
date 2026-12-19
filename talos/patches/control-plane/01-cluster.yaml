@@ -23,11 +23,25 @@ apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
 extraArgs:
   bind-address: 0.0.0.0
+  # tolerate slow lease renewals while informers re-list after restart
+  leader-elect-lease-duration: 90s
+  leader-elect-renew-deadline: 45s
+# prioritize control plane under CPU contention
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
 extraArgs:
   bind-address: 0.0.0.0
+  leader-elect-lease-duration: 90s
+  leader-elect-renew-deadline: 45s
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
 ---
 # etcd metrics endpoint for prometheus scraping
 version: v1alpha1
