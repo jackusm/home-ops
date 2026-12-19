@@ -8,6 +8,11 @@ spec:
   # 3 = HA: survive a node loss; async across nodes (sync would pay cross-DC RTT)
   instances: 3
   primaryUpdateStrategy: unsupervised
+  # scheduler accounting; no cpu limit (throttles queries)
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
   # pg_dump major must be >= the source server's when importing.
   imageName: ghcr.io/cloudnative-pg/postgresql:18
   storage:
