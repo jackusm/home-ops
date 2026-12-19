@@ -5,21 +5,11 @@ kind: Cluster
 metadata:
   name: cnpg-main
 spec:
-  # single instance; scale to 3 when the cluster grows
-  instances: 1
+  # 3 = HA: survive a node loss; async across nodes (sync would pay cross-DC RTT)
+  instances: 3
   primaryUpdateStrategy: unsupervised
   # pg_dump major must be >= the source server's when importing.
   imageName: ghcr.io/cloudnative-pg/postgresql:18
-  # Stateful workload pinned off the control plane.
-  affinity:
-    nodeAffinity:
-      requiredDuringSchedulingIgnoredDuringExecution:
-        nodeSelectorTerms:
-          - matchExpressions:
-              - key: kubernetes.io/hostname
-                operator: In
-                values:
-                  - deluxhost0001
   storage:
     size: 10Gi
     storageClass: longhorn-single

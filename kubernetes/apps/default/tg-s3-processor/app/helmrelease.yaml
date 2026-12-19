@@ -11,11 +11,9 @@ spec:
   values:
     controllers:
       tg-s3-processor:
-        # DaemonSet: one pod per node by construction, so no podAntiAffinity.
-        # app-template reads .surge/.unavailable (not maxSurge/maxUnavailable);
-        # wrong keys silently fall back to a surge that deadlocks against
-        # hard anti-affinity.
-        type: daemonset
+        type: deployment
+        # Single replica, matching teldrive.
+        replicas: 1
         pod:
           annotations:
             reloader.stakater.com/auto: "true"
@@ -62,15 +60,12 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: {drop: ["ALL"]}
             resources:
-              # Cost paid on every node.
               requests:
                 cpu: 25m
                 memory: 128Mi
               limits:
                 memory: 512Mi
     defaultPodOptions:
-      # DaemonSets can't co-locate pods; the control-plane taint keeps it
-      # worker-only.
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
