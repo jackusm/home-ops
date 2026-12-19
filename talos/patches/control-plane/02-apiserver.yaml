@@ -9,6 +9,13 @@ certExtraSANs:
 extraArgs:
   # Aggregation layer routing.
   enable-aggregator-routing: "true"
+env:
+  # soft heap cap; GC trims watch-cache fat before the node swaps
+  GOMEMLIMIT: "1200MiB"
+resources:
+  requests:
+    cpu: 300m
+    memory: 1Gi
 sops:
   age:
     - enc: |
