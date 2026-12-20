@@ -1,7 +1,8 @@
 monorepo_root = true
 
 [env]
-_.python.venv = { path = "{{config_root}}/.venv", create = true }
+# Venvs embed absolute interpreter paths; checkout is shared across machines.
+_.python.venv = { path = "{{ xdg_cache_home }}/venvs/home-ops", create = true }
 KUBECONFIG = "{{config_root}}/kubeconfig"
 SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
 TALOSCONFIG = "{{config_root}}/talos/talosconfig"
