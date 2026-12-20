@@ -6,8 +6,9 @@ metadata:
   name: talos
 spec:
   talos:
-    # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
-    version: v1.14.4
+    # plain installer image is discontinued at 1.14 (imager split); track releases
+    # renovate: datasource=github-releases depName=siderolabs/talos
+    version: v1.14.8
   policy:
     rebootMode: powercycle
     # Draining deadlocks upgrades: evicted pods have nowhere to land and the
