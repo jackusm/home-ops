@@ -21,11 +21,22 @@ spec:
     replicaCount: 2
     # Outranks Burstable pods for scheduler + kubelet eviction
     priorityClassName: system-cluster-critical
-    # Chart default 100m/128Mi per replica vs ~5m actual
+    # Guaranteed QoS: system-cluster-critical DNS; peak ~5m/29Mi
     resources:
       requests:
-        cpu: 25m
-        memory: 70Mi
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        cpu: 50m
+        memory: 96Mi
+    # Spread replicas across nodes; both currently stack on one host
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                k8s-app: kube-dns
+            topologyKey: kubernetes.io/hostname
     servers:
       - zones:
           - zone: .
