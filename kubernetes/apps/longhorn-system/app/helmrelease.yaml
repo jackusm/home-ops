@@ -35,6 +35,11 @@ spec:
       concurrentAutomaticEngineUpgradePerNodeLimit: 1
       autoCleanupSystemGeneratedSnapshot: true
       v1DataEngine: true
+      # Requests+limits for the manager-deployed CSI pods (attacher,
+      # provisioner, resizer, snapshotter, plugin, driver-registrar,
+      # liveness-probe) so the scheduler sees them; Guaranteed QoS.
+      systemManagedCSIComponentsResourceLimits: >-
+        {"csi-attacher":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"cpu":"20m","memory":"32Mi"}},"csi-provisioner":{"requests":{"cpu":"25m","memory":"48Mi"},"limits":{"cpu":"25m","memory":"48Mi"}},"csi-resizer":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"cpu":"15m","memory":"32Mi"}},"csi-snapshotter":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"cpu":"15m","memory":"32Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"30m","memory":"96Mi"},"limits":{"cpu":"30m","memory":"96Mi"}},"node-driver-registrar":{"requests":{"cpu":"5m","memory":"16Mi"},"limits":{"cpu":"5m","memory":"16Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"5m","memory":"16Mi"},"limits":{"cpu":"5m","memory":"16Mi"}}}
     defaultBackupStore:
       # Bucket/region from longhorn-backup-vars.
       backupTarget: s3://${S3_BUCKET}@${S3_REGION}/
