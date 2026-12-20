@@ -1,0 +1,15 @@
+---
+# upstream ships unsized; scheduler needs honest reservations
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: barman-cloud
+  namespace: cnpg-system
+spec:
+  template:
+    spec:
+      containers:
+        - name: barman-cloud
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {memory: 256Mi}
