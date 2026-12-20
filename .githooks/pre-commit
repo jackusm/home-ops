@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Self-bootstrapping pre-commit hook. Enable per clone:
+#   git config core.hooksPath .githooks
+# Order: uv-managed python -> pre-commit on PATH -> uv tool install.
+set -eu
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+# gitleaks builds from a golangenv (pre-commit runs `go install` itself);
+# locked-down containers may have an unwritable HOME cache.
+CACHE="$HOME/.cache"
+if ! mkdir -p "$CACHE/pre-commit" 2>/dev/null; then
+    CACHE="${TMPDIR:-/tmp}/home-ops-hook-cache"
+    mkdir -p "$CACHE/pre-commit"
+fi
+export PRE_COMMIT_HOME="${PRE_COMMIT_HOME:-$CACHE/pre-commit}"
+export GOCACHE="${GOCACHE:-$CACHE/go-build}"
+export GOMODCACHE="${GOMODCACHE:-$CACHE/go-mod}"
+export GOPATH="${GOPATH:-$CACHE/gopath}"
+
+IMPL=(hook-impl --config=.pre-commit-config.yaml --hook-type=pre-commit --hook-dir="$HERE" -- "$@")
+
+# Where `uv tool install pre-commit` puts the venv python by default
+# (matches the INSTALL_PYTHON a generated hook would hardcode).
+UVPY="$HOME/.local/share/uv/tools/pre-commit/bin/python3"
+if [ -x "$UVPY" ]; then
+    exec "$UVPY" -m pre_commit "${IMPL[@]}"
+elif command -v pre-commit >/dev/null 2>&1; then
+    exec pre-commit "${IMPL[@]}"
+elif command -v uv >/dev/null 2>&1; then
+    # Shim dir may be unwritable/off-PATH even when the default install works.
+    export UV_TOOL_BIN_DIR="${UV_TOOL_BIN_DIR:-${TMPDIR:-/tmp}/uv-bin}"
+    mkdir -p "$UV_TOOL_BIN_DIR"
+    if [ ! -x "$UV_TOOL_BIN_DIR/pre-commit" ]; then
+        # --force: tool may already exist under the default UV_TOOL_DIR.
+        uv tool install --force pre-commit 1>&2 || {
+            export UV_TOOL_DIR="${TMPDIR:-/tmp}/uv-tools"
+            uv tool install --force pre-commit 1>&2
+        }
+    fi
+    exec "$UV_TOOL_BIN_DIR/pre-commit" "${IMPL[@]}"
+else
+    echo "pre-commit not found and no uv to bootstrap it." 1>&2
+    echo "Install uv (https://docs.astral.sh/uv/) or run: pip install pre-commit" 1>&2
+    exit 1
+fi
