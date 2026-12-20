@@ -23,7 +23,9 @@ jobs:
         id: changed-files
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
-          files: kubernetes/**
+          files: |
+            kubernetes/**
+            talos/topf.yaml
 
   test:
     name: Flux Local Test
@@ -33,6 +35,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check Talos/Kubernetes compatibility
+        # kubelet PRs stay red until the matching talos bump lands; ceilings
+        # fetched from pkg/machinery/compatibility/talos1XX/talos1XX.go
+        run: |
+          TALOS=$(grep -oP '^talosVersion: \K\S+' talos/topf.yaml)
+          K8S=$(grep -oP '^kubernetesVersion: \K\S+' talos/topf.yaml | sed 's/^v//')
+          MINOR=$(echo "${TALOS#v}" | cut -d. -f2)
+          TBL="https://raw.githubusercontent.com/siderolabs/talos/${TALOS}/pkg/machinery/compatibility/talos1${MINOR}/talos1${MINOR}.go"
+          MIN=$(curl -fsSL "$TBL" | awk -F'"' '/MinimumKubernetesVersion = semver.MustParse/{print $2}')
+          MAX=$(curl -fsSL "$TBL" | awk -F'"' '/MaximumKubernetesVersion = semver.MustParse/{print $2}')
+          test -n "$MIN" -a -n "$MAX" || { echo "::error::no compatibility table at $TBL"; exit 1; }
+          lt() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }
+          echo "Talos ${TALOS}: Kubernetes ${K8S} must be >= ${MIN}, < ${MAX}"
+          if lt "$K8S" "$MIN"; then echo "::error::Kubernetes ${K8S} is too old for Talos ${TALOS} (min ${MIN})"; exit 1; fi
+          if ! lt "$K8S" "$MAX"; then echo "::error::Kubernetes ${K8S} is too new for Talos ${TALOS} (max ${MAX})"; exit 1; fi
 
       - name: Run flux-local test
         uses: docker://ghcr.io/allenporter/flux-local:v8.4.0@sha256:c0be852e30f299ce6a220cc992b0c21a2a0b0684cc17713b9d718e18d9c8beff
