@@ -1,0 +1,13 @@
+---
+# chart and settings have no key for longhorn's runtime-created pods
+# (engine-image daemonset, instance-manager CR); namespace defaults do
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi

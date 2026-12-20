@@ -18,6 +18,15 @@ spec:
         name: longhorn
       interval: 15m
   values:
+    image:
+      csi:
+        # 1.13.1 ships livenessprobe/registrar fork builds whose gRPC reconnect wedges
+        # the csi sidecar after a plugin restart; healthz never recovers, kubelet kills
+        # the plugin forever (2/3 Ready). Pin upstream builds until upstream fix.
+        livenessProbe:
+          tag: v2.20.0
+        nodeDriverRegistrar:
+          tag: v2.18.0
     persistence:
       # SCs are shipped explicitly in storageclass.yaml
       defaultClass: false
@@ -31,15 +40,23 @@ spec:
       storageOverProvisioningPercentage: 100
       # stop scheduling replicas before kubelet eviction thresholds
       storageMinimalAvailablePercentage: 15
+      # repair replica spread after node loss; 3-replica tier only
+      replicaAutoBalance: least-effort
+      # fail loudly on space exhaustion instead of silently degraded volumes
+      allowVolumeCreationWithDegradedAvailability: false
       orphanResourceAutoDeletion: replica-data
       concurrentAutomaticEngineUpgradePerNodeLimit: 1
       autoCleanupSystemGeneratedSnapshot: true
       v1DataEngine: true
       # Requests+limits for the manager-deployed CSI pods (attacher,
       # provisioner, resizer, snapshotter, plugin, driver-registrar,
-      # liveness-probe) so the scheduler sees them; Guaranteed QoS.
+      # liveness-probe) so the scheduler sees them. Memory capped, cpu
+      # never: cpu caps here starved the plugin's healthz and the
+      # liveness-probe's own gRPC into a kubelet kill-loop. Sidecar cpu
+      # requests are also weights: at 5m they starved behind fully-used
+      # nodes (sidecar could not dial the socket to bind :9808 healthz).
       systemManagedCSIComponentsResourceLimits: >-
-        {"csi-attacher":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"cpu":"20m","memory":"32Mi"}},"csi-provisioner":{"requests":{"cpu":"25m","memory":"48Mi"},"limits":{"cpu":"25m","memory":"48Mi"}},"csi-resizer":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"cpu":"15m","memory":"32Mi"}},"csi-snapshotter":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"cpu":"15m","memory":"32Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"30m","memory":"96Mi"},"limits":{"cpu":"30m","memory":"96Mi"}},"node-driver-registrar":{"requests":{"cpu":"5m","memory":"16Mi"},"limits":{"cpu":"5m","memory":"16Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"5m","memory":"16Mi"},"limits":{"cpu":"5m","memory":"16Mi"}}}
+        {"csi-attacher":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"32Mi"}},"csi-provisioner":{"requests":{"cpu":"25m","memory":"48Mi"},"limits":{"memory":"48Mi"}},"csi-resizer":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"memory":"32Mi"}},"csi-snapshotter":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"memory":"32Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"30m","memory":"96Mi"},"limits":{"memory":"96Mi"}},"node-driver-registrar":{"requests":{"cpu":"20m","memory":"16Mi"},"limits":{"memory":"16Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"50m","memory":"16Mi"},"limits":{"memory":"16Mi"}}}
     defaultBackupStore:
       # Bucket/region from longhorn-backup-vars.
       backupTarget: s3://${S3_BUCKET}@${S3_REGION}/
