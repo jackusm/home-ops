@@ -11,10 +11,6 @@ spec:
   values:
     controllers:
       gluetun:
-        strategy: RollingUpdate
-        rollingUpdate:
-          surge: 0
-          unavailable: 1
         pod:
           annotations:
             reloader.stakater.com/auto: "true"

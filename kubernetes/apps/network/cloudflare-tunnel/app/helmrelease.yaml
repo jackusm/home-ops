@@ -11,6 +11,7 @@ spec:
   values:
     controllers:
       cloudflare-tunnel:
+        # chart default Recreate blips ingress; two connectors share the tunnel mid-rollout
         strategy: RollingUpdate
         pod:
           annotations:

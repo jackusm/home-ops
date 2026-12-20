@@ -30,6 +30,7 @@ spec:
       enable_gzip: "true"
   deployment:
     spec:
+      # Recreate: single RWO PVC — surge would double-attach
       strategy:
         type: Recreate
       template:

@@ -6,6 +6,8 @@ metadata:
   name: longhorn
 spec:
   interval: 1h
+  # upgrades roll managers+engines across nodes; 5m default aborts mid-roll
+  timeout: 30m
   chart:
     spec:
       chart: longhorn
@@ -33,7 +35,73 @@ spec:
       concurrentAutomaticEngineUpgradePerNodeLimit: 1
       autoCleanupSystemGeneratedSnapshot: true
       v1DataEngine: true
+      # Requests+limits for the manager-deployed CSI pods (attacher,
+      # provisioner, resizer, snapshotter, plugin, driver-registrar,
+      # liveness-probe) so the scheduler sees them; Guaranteed QoS.
+      systemManagedCSIComponentsResourceLimits: >-
+        {"csi-attacher":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"cpu":"20m","memory":"32Mi"}},"csi-provisioner":{"requests":{"cpu":"25m","memory":"48Mi"},"limits":{"cpu":"25m","memory":"48Mi"}},"csi-resizer":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"cpu":"15m","memory":"32Mi"}},"csi-snapshotter":{"requests":{"cpu":"15m","memory":"32Mi"},"limits":{"cpu":"15m","memory":"32Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"30m","memory":"96Mi"},"limits":{"cpu":"30m","memory":"96Mi"}},"node-driver-registrar":{"requests":{"cpu":"5m","memory":"16Mi"},"limits":{"cpu":"5m","memory":"16Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"5m","memory":"16Mi"},"limits":{"cpu":"5m","memory":"16Mi"}}}
     defaultBackupStore:
       # Bucket/region from longhorn-backup-vars.
       backupTarget: s3://${S3_BUCKET}@${S3_REGION}/
       backupTargetCredentialSecret: longhorn-backup-secret
+    # requests sized from measured steady-state; cpu never capped
+    longhornManager:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+    longhornGlobalManager:
+      resources:
+        requests:
+          cpu: 25m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+  # chart lacks values keys for these; scheduler needs honest reservations
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: longhorn-ui
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests: {cpu: 10m, memory: 32Mi}
+                  limits: {memory: 128Mi}
+          - target:
+              kind: Deployment
+              name: longhorn-driver-deployer
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests: {cpu: 10m, memory: 32Mi}
+                  limits: {memory: 128Mi}
+          # plugin healthz starves while big attach ops block; default 36x5s
+          # kills it mid-sync and CSI sidecars lose their socket (leases wedge).
+          # strategic merge by container name; JSON6902 container index is a
+          # footgun here (three containers, plugin is not first)
+          - target:
+              kind: DaemonSet
+              name: longhorn-csi-plugin
+            patch: |-
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: longhorn-csi-plugin
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: longhorn-csi-plugin
+                        startupProbe:
+                          failureThreshold: 300
+                          timeoutSeconds: 10
+                        livenessProbe:
+                          failureThreshold: 30
+                          periodSeconds: 10
+                          timeoutSeconds: 10

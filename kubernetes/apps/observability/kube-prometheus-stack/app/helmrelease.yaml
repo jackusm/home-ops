@@ -60,6 +60,8 @@ spec:
           requests:
             cpu: 100m
             memory: 512Mi
+          limits:
+            memory: 1536Mi
         serviceMonitorSelectorNilUsesHelmValues: false
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
@@ -82,6 +84,8 @@ spec:
 
     # /livez hits the API server; give the probe budget to ride out short
     # API stalls instead of restart-looping.
+    # Stack was kubectl-scaled to 0 during an outage; honest requests let it
+    # revive on the next reconcile without overscheduling.
     kube-state-metrics:
       livenessProbe:
         timeoutSeconds: 10
@@ -89,6 +93,30 @@ spec:
       readinessProbe:
         timeoutSeconds: 10
         failureThreshold: 10
+      resources:
+        requests:
+          cpu: 25m
+          memory: 128Mi
+        limits:
+          memory: 384Mi
+    prometheusOperator:
+      # Burstable; admission webhook is Ignore so bursts stay harmless
+      resources:
+        requests:
+          cpu: 25m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    prometheus-node-exporter:
+      # Guaranteed QoS: per-node scrape must survive node pressure. 10m cpu
+      # cap could not, under load spikes (probe-kill loop)
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 50m
+          memory: 64Mi
 
   valuesFrom:
     # kube-state-metrics RBAC + customResourceState metrics for Flux resources

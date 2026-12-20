@@ -9,9 +9,44 @@ spec:
     kind: OCIRepository
     name: snapshot-controller
   interval: 1h
+  # Single-replica leader-elected: surge waits forever on the lease, so replace instead of roll
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: snapshot-controller
+            patch: |
+              - op: add
+                path: /spec/strategy
+                value:
+                  type: Recreate
+              # 1s probe default times out when the node is IO-saturated; kubelet
+              # kills the container mid-cache-sync and the lease churns
+              - op: add
+                path: /spec/template/spec/containers/0/readinessProbe/timeoutSeconds
+                value: 10
+              - op: add
+                path: /spec/template/spec/containers/0/readinessProbe/failureThreshold
+                value: 12
+              - op: add
+                path: /spec/template/spec/containers/0/livenessProbe/timeoutSeconds
+                value: 10
+              - op: add
+                path: /spec/template/spec/containers/0/livenessProbe/failureThreshold
+                value: 12
   values:
     controller:
       serviceMonitor:
         create: true
+      # Guaranteed QoS: CR snapshot lifecycle gate. 10m cpu cap starved boot
+      # (informer sync bursts; pod never bound :8080, probes killed it)
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
     webhook:
       enabled: false

@@ -35,6 +35,13 @@ spec:
       enabled: true
       relay:
         enabled: true
+        # Burstable; peak ~2m/18Mi
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 128Mi
     ipam:
       mode: kubernetes
     ipv4NativeRoutingCIDR: "10.42.0.0/16"

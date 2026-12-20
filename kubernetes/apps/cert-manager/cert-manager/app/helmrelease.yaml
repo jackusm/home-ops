@@ -18,3 +18,28 @@ spec:
       enabled: true
       servicemonitor:
         enabled: true
+    # QoS: webhook Guaranteed (Fail-closed admission); controller/cainjector
+    # Burstable with uncapped cpu. Peaks ~6m/46Mi, ~3m/35Mi, ~3m/65Mi.
+    resources:
+      requests:
+        cpu: 15m
+        memory: 96Mi
+      limits:
+        memory: 256Mi
+    webhook:
+      # Guaranteed QoS: fail-closed webhook gates cert issuance. 15m cpu cap
+      # starved TLS boot (probe-kill loop)
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+    cainjector:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 96Mi
+        limits:
+          memory: 256Mi

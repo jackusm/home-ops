@@ -20,5 +20,14 @@ spec:
   values:
     crds:
       create: true
+    # Guaranteed QoS: Fail-closed webhook gates all Cluster CRs. 25m cpu cap
+    # starved informer cache sync (pod killed ~26s into every boot)
+    resources:
+      requests:
+        cpu: 300m
+        memory: 256Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
     monitoring:
       podMonitorEnabled: true
