@@ -12,6 +12,15 @@ spec:
     fullnameOverride: reloader
     reloader:
       readOnlyRootFileSystem: true
+      deployment:
+        # chart nests resources under deployment; Burstable for
+        # secret-triggered restart bursts, peak ~2m/49Mi
+        resources:
+          requests:
+            cpu: 10m
+            memory: 96Mi
+          limits:
+            memory: 256Mi
       podMonitor:
         enabled: true
         namespace: "{{ .Release.Namespace }}"

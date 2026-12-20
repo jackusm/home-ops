@@ -20,5 +20,13 @@ spec:
   values:
     crds:
       create: true
+    # Guaranteed QoS: Fail-closed webhook gates all Cluster CRs
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        cpu: 25m
+        memory: 128Mi
     monitoring:
       podMonitorEnabled: true

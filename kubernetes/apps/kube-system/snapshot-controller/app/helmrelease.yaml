@@ -13,5 +13,13 @@ spec:
     controller:
       serviceMonitor:
         create: true
+      # Guaranteed QoS: CR snapshot lifecycle gate; peak ~3m/16Mi
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 10m
+          memory: 32Mi
     webhook:
       enabled: false

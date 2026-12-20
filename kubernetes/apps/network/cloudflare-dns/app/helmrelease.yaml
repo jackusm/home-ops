@@ -10,6 +10,13 @@ spec:
   interval: 1h
   values:
     fullnameOverride: *app
+    # Burstable; peak ~2m/29Mi, occasional full-zone resync bursts
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
     provider: cloudflare
     env:
       - name: CF_API_TOKEN
