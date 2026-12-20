@@ -36,6 +36,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Install flate
+        uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
+        with:
+          cache: true
+
       - name: Check Talos/Kubernetes compatibility
         # kubelet PRs stay red until the matching talos bump lands; ceilings
         # fetched from pkg/machinery/compatibility/talos1XX/talos1XX.go
@@ -55,28 +60,26 @@ jobs:
       - name: Check deprecated APIs
         # pluto fails on apiVersions removed at the pinned kubernetes; plain
         # deprecations pass. flate renders from the repo root so helm-inflated
-        # workloads are scanned; .git is hidden because flate only needs it for
-        # --base and a foreign index trips its go-git decoder
+        # workloads are scanned; --base= forces the full tree because the
+        # install step exports FLATE_BASE, which selects changed-only
         run: |
-          [ -d .git ] && mv .git "$RUNNER_TEMP/git-backup"
           K8S=$(grep -oP '^kubernetesVersion: \K\S+' talos/topf.yaml)
           BIN="$RUNNER_TEMP/bin"
           mkdir -p "$BIN"
-          curl -fsSL -o "$RUNNER_TEMP/flate.tar.gz" https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_amd64.tar.gz
           curl -fsSL -o "$RUNNER_TEMP/pluto.tar.gz" https://github.com/FairwindsOps/pluto/releases/download/v5.24.7/pluto_5.24.7_linux_amd64.tar.gz
-          echo "04ace7eae3a7f4ed3b3636ce08aeb5f5146866476501005c820efbde0656f2a1  $RUNNER_TEMP/flate.tar.gz" | sha256sum -c -
           echo "32893d46f2af9de39c124e09be8ab64bfbe36479c672fd4528b304907e7df7cb  $RUNNER_TEMP/pluto.tar.gz" | sha256sum -c -
-          tar xzf "$RUNNER_TEMP/flate.tar.gz" -C "$BIN" flate
           tar xzf "$RUNNER_TEMP/pluto.tar.gz" -C "$BIN" pluto
-          "$BIN/flate" build --kube-version "${K8S#v}" -o yaml --no-progress > "$RUNNER_TEMP/rendered.yaml"
+          flate build --base= --kube-version "${K8S#v}" -o yaml --no-progress > "$RUNNER_TEMP/rendered.yaml"
           mkdir "$RUNNER_TEMP/docs"
           awk -v dir="$RUNNER_TEMP/docs" '/^---$/{n++; next} {file = sprintf("%s/doc-%04d.yaml", dir, n); print > file}' "$RUNNER_TEMP/rendered.yaml"
           "$BIN/pluto" detect-files -d "$RUNNER_TEMP/docs" -t "k8s=${K8S}" --ignore-deprecations --ignore-unavailable-replacements
 
-      - name: Run flux-local test
-        uses: docker://ghcr.io/allenporter/flux-local:v8.4.0@sha256:c0be852e30f299ce6a220cc992b0c21a2a0b0684cc17713b9d718e18d9c8beff
-        with:
-          args: test --enable-helm --all-namespaces --path /github/workspace/kubernetes/flux/cluster -v
+      - name: Run flate test
+        # --base= forces the full tree; FLATE_BASE from the install step
+        # otherwise selects changed-only
+        run: |
+          K8S=$(grep -oP '^kubernetesVersion: \K\S+' talos/topf.yaml)
+          flate test --base= --kube-version "${K8S#v}" --no-progress
 
   diff:
     name: Flux Local Diff
@@ -85,52 +88,39 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    strategy:
-      matrix:
-        resources: ["helmrelease", "kustomization"]
-      max-parallel: 4
-      fail-fast: false
     if: ${{ needs.pre-job.outputs.any_changed == 'true' }}
     steps:
-      - name: Checkout Pull Request Branch
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: pull
+          # flate fetches the baseline tree from origin/main itself
+          fetch-depth: 0
 
-      - name: Checkout Default Branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install flate
+        uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
         with:
-          ref: "${{ github.event.repository.default_branch }}"
-          path: default
+          cache: true
 
-      - name: Run flux-local diff
-        uses: docker://ghcr.io/allenporter/flux-local:v8.4.0@sha256:c0be852e30f299ce6a220cc992b0c21a2a0b0684cc17713b9d718e18d9c8beff
-        with:
-          args: >-
-            diff ${{ matrix.resources }}
-            --unified 6
-            --path /github/workspace/pull/kubernetes/flux/cluster
-            --path-orig /github/workspace/default/kubernetes/flux/cluster
-            --strip-attrs "helm.sh/chart,checksum/config,app.kubernetes.io/version,chart"
-            --limit-bytes 10000
-            --all-namespaces
-            --sources "flux-system"
-            --output-file diff.patch
-
-      - name: Generate Diff
+      - name: Diff rendered output
         id: diff
         run: |
-          cat diff.patch;
+          K8S=$(grep -oP '^kubernetesVersion: \K\S+' talos/topf.yaml)
+          flate diff --base origin/main --kube-version "${K8S#v}" -o github --no-progress > diff.md
+          if [ "$(wc -c < diff.md)" -gt 55000 ]; then
+            head -c 55000 diff.md > diff.md.tmp
+            printf '\n\n…truncated\n' >> diff.md.tmp
+            mv diff.md.tmp diff.md
+          fi
           {
-              echo 'diff<<EOF'
-              cat diff.patch
-              echo EOF
-          } >> "$GITHUB_OUTPUT";
+            echo 'diff<<EOF'
+            cat diff.md
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
           {
-              echo "### Diff"
-              echo '```diff'
-              cat diff.patch
-              echo '```'
+            echo '### Rendered diff'
+            echo '```diff'
+            cat diff.md
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Add Comment
@@ -138,7 +128,7 @@ jobs:
         continue-on-error: true
         uses: mshick/add-pr-comment@ec328af66588ab8f77cdeb2c264f14aba45bbf59 # v3.12
         with:
-          message-id: "${{ github.event.pull_request.number }}/kubernetes/${{ matrix.resources }}"
+          message-id: "${{ github.event.pull_request.number }}/kubernetes/flate"
           message-failure: Diff was not successful
           message: |
             ```diff
