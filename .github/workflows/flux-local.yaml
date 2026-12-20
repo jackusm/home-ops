@@ -52,6 +52,27 @@ jobs:
           if lt "$K8S" "$MIN"; then echo "::error::Kubernetes ${K8S} is too old for Talos ${TALOS} (min ${MIN})"; exit 1; fi
           if ! lt "$K8S" "$MAX"; then echo "::error::Kubernetes ${K8S} is too new for Talos ${TALOS} (max ${MAX})"; exit 1; fi
 
+      - name: Check deprecated APIs
+        # pluto fails on apiVersions removed at the pinned kubernetes; plain
+        # deprecations pass. flate renders from the repo root so helm-inflated
+        # workloads are scanned; .git is hidden because flate only needs it for
+        # --base and a foreign index trips its go-git decoder
+        run: |
+          [ -d .git ] && mv .git "$RUNNER_TEMP/git-backup"
+          K8S=$(grep -oP '^kubernetesVersion: \K\S+' talos/topf.yaml)
+          BIN="$RUNNER_TEMP/bin"
+          mkdir -p "$BIN"
+          curl -fsSL -o "$RUNNER_TEMP/flate.tar.gz" https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_amd64.tar.gz
+          curl -fsSL -o "$RUNNER_TEMP/pluto.tar.gz" https://github.com/FairwindsOps/pluto/releases/download/v5.24.7/pluto_5.24.7_linux_amd64.tar.gz
+          echo "04ace7eae3a7f4ed3b3636ce08aeb5f5146866476501005c820efbde0656f2a1  $RUNNER_TEMP/flate.tar.gz" | sha256sum -c -
+          echo "32893d46f2af9de39c124e09be8ab64bfbe36479c672fd4528b304907e7df7cb  $RUNNER_TEMP/pluto.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/flate.tar.gz" -C "$BIN" flate
+          tar xzf "$RUNNER_TEMP/pluto.tar.gz" -C "$BIN" pluto
+          "$BIN/flate" build --kube-version "${K8S#v}" -o yaml --no-progress > "$RUNNER_TEMP/rendered.yaml"
+          mkdir "$RUNNER_TEMP/docs"
+          awk -v dir="$RUNNER_TEMP/docs" '/^---$/{n++; next} {file = sprintf("%s/doc-%04d.yaml", dir, n); print > file}' "$RUNNER_TEMP/rendered.yaml"
+          "$BIN/pluto" detect-files -d "$RUNNER_TEMP/docs" -t "k8s=${K8S}" --ignore-deprecations --ignore-unavailable-replacements
+
       - name: Run flux-local test
         uses: docker://ghcr.io/allenporter/flux-local:v8.4.0@sha256:c0be852e30f299ce6a220cc992b0c21a2a0b0684cc17713b9d718e18d9c8beff
         with:
