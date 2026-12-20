@@ -39,3 +39,40 @@ spec:
       # Bucket/region from longhorn-backup-vars.
       backupTarget: s3://${S3_BUCKET}@${S3_REGION}/
       backupTargetCredentialSecret: longhorn-backup-secret
+    # requests sized from measured steady-state; cpu never capped
+    longhornManager:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+    longhornGlobalManager:
+      resources:
+        requests:
+          cpu: 25m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+  # chart lacks values keys for these; scheduler needs honest reservations
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: longhorn-ui
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests: {cpu: 10m, memory: 32Mi}
+                  limits: {memory: 128Mi}
+          - target:
+              kind: Deployment
+              name: longhorn-driver-deployer
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests: {cpu: 10m, memory: 32Mi}
+                  limits: {memory: 128Mi}
