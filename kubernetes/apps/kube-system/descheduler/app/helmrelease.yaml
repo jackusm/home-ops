@@ -28,6 +28,8 @@ spec:
           pluginConfig:
             - name: DefaultEvictor
               args:
+                # evict only when the replacement fits on another node
+                nodeFit: true
                 podProtections:
                   defaultDisabled:
                     - FailedBarePods
@@ -37,14 +39,13 @@ spec:
               args:
                 metricsUtilization:
                   source: KubernetesMetrics
+                # low line qualifies the sink, target line trips shedding;
+                # keep a deadband so sink and sources never overlap.
+                # unset resources default to 100% and stay out of both checks
                 thresholds:
-                  cpu: 20
-                  memory: 20
-                  pods: 20
+                  cpu: 60
                 targetThresholds:
-                  cpu: 50
-                  memory: 50
-                  pods: 50
+                  cpu: 75
             - name: RemoveFailedPods
               args:
                 reasons:
@@ -63,6 +64,11 @@ spec:
                 nodeAffinityType:
                   - requiredDuringSchedulingIgnoredDuringExecution
             - name: RemovePodsViolatingNodeTaints
+              args:
+                # cordon and cilium agent restarts are not violations
+                excludedTaints:
+                  - node.cilium.io/agent-not-ready
+                  - node.kubernetes.io/unschedulable
             - name: RemovePodsViolatingTopologySpreadConstraint
           plugins:
             balance:
