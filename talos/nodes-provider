@@ -1,0 +1,29 @@
+#!/usr/bin/env sh
+# topf nodesProvider: enriches topf.yaml nodes with live RAM and, for nodes
+# at or below the swap threshold, the LUKS2 passphrase from swap.sops.yaml.
+set -eu
+cd "$(dirname "$0")"
+
+passphrase=""
+yq -r '.nodes[] | [.host, .ip, .role] | @tsv' topf.yaml |
+while IFS='	' read -r host ip role; do
+	total=$(talosctl -n "$ip" memory | awk 'NR == 2 { print $2 }')
+	[ -n "$total" ] || { echo "no memory reported by $ip" >&2; exit 1; }
+	gib=$(awk "BEGIN { printf \"%.2f\", $total / 1024 }")
+	low=$(awk "BEGIN { print ($gib <= 4.0) ? 1 : 0 }")
+	if [ "$low" = 1 ]; then
+		[ -n "$passphrase" ] || passphrase=$(sops -d --extract '["TALOS_SWAP_PASSPHRASE"]' swap.sops.yaml)
+		printf '%s\n' "- host: $host
+  ip: $ip
+  role: $role
+  data:
+    memoryGiB: $gib
+    swapPassphrase: $passphrase"
+	else
+		printf '%s\n' "- host: $host
+  ip: $ip
+  role: $role
+  data:
+    memoryGiB: $gib"
+	fi
+done

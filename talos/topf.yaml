@@ -10,6 +10,8 @@ schematicId: 88d1f7a5c4f1d3aba7df787c448c1d3d008ed29cfb34af53fa0df4336a56040b
 # Cluster PKI, sops-encrypted whole-document via .sops.yaml
 secretsPath: secrets.sops.yaml
 patchesDir: patches
+# Feeds .Node.Data.memoryGiB from live `talosctl memory` (see nodes-provider).
+nodesProvider: ./nodes-provider
 nodes:
   - host: vpshosting001
     ip: 107.175.89.132

@@ -1,0 +1,17 @@
+TALOS_SWAP_PASSPHRASE: ENC[AES256_GCM,data:xsPQ0V1psB3jWXC0IC8gm+neQC9Q+IABUflGdpsCbuQ=,iv:Ivfh/dnNxeilsyjEMlQ0Uyn0y6EfxF3GBf6r2JKsTFw=,tag:7PAamn1exvNOM7DCl0bW8A==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1QzVNRVRxY2M0ZzdsVEQz
+        MXpGWEtiSzFlSmdXNkFYdlNoMzMxMHpPMUdNCnVpcVhyU1dSaFNkTWJlVG1LNU5S
+        ZlE4UWx6WTVPdWxzUTI1c2RTQlo1encKLS0tIFhHRzRiZ1JZVllaeFdkUG5TK3l3
+        WU8zWkpTanl4RzhyUHc5N0Z3THZVd2cKyXD5/b/GZxw/51LGmcKnIwjmCPrbVRVM
+        D4sD0io494mPDazVUMW7bsvFuWc6LOgmO4u3cbAu9BbI7SYwfV+a+w==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
+  lastmodified: "2026-12-21T10:37:38Z"
+  mac: ENC[AES256_GCM,data:pYZpMDs/F/AEDWN7VbtRWypT0oKuoJkeFVJt3N5ik6LqtwIpdQzgeUWO4wuJV8lPTMsumh5mjhSUqO6Kl8kza7qna0vH6veACdxIV1AVXvMYNXufhIFU2yooJGGX8W2LSRCFOQ2wmYeeUTme+74d/cokpMKL4xIS22fhQWKVP3k=,iv:/THoKx/JDcG1u4boQcfiDPSssYSwRXe1bKUXMf6T4u4=,tag:0sT0Gn5Qrz8pwlJo0FYIVg==,type:str]
+  mac_only_encrypted: true
+  unencrypted_suffix: _unencrypted
+  version: 3.13.3
