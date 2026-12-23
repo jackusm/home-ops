@@ -40,6 +40,7 @@ jobs:
         uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
         with:
           cache: true
+          version: 0.8.0 # 0.8.1+ diff regression (flate#1772,#1774): OCIRepository not found
 
       - name: Check Talos/Kubernetes compatibility
         # kubelet PRs stay red until the matching talos bump lands; ceilings
@@ -100,6 +101,7 @@ jobs:
         uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
         with:
           cache: true
+          version: 0.8.0 # 0.8.1+ diff regression (flate#1772,#1774): OCIRepository not found
 
       - name: Diff rendered output
         id: diff
