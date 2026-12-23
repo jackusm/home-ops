@@ -7,7 +7,9 @@ cd "$(dirname "$0")"
 passphrase=""
 yq -r '.nodes[] | [.host, .ip, .role] | @tsv' topf.yaml |
 while IFS='	' read -r host ip role; do
-	total=$(talosctl -n "$ip" memory | awk 'NR == 2 { print $2 }')
+	total=$(talosctl -n "$ip" memory 2>/dev/null | awk 'NR == 2 { print $2 }')
+	# Maintenance-stage nodes reject the authenticated client; retry insecure.
+	[ -n "$total" ] || total=$(talosctl -n "$ip" memory --insecure 2>/dev/null | awk 'NR == 2 { print $2 }')
 	[ -n "$total" ] || { echo "no memory reported by $ip" >&2; exit 1; }
 	gib=$(awk "BEGIN { printf \"%.2f\", $total / 1024 }")
 	low=$(awk "BEGIN { print ($gib <= 4.0) ? 1 : 0 }")
