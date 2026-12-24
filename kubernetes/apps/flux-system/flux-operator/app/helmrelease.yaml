@@ -25,3 +25,9 @@ spec:
                 template:
                   spec:
                     priorityClassName: system-cluster-critical
+                    containers:
+                      - name: manager
+                        # observed 19m steady-state; chart default 2 is 100x
+                        resources:
+                          limits:
+                            cpu: 100m
