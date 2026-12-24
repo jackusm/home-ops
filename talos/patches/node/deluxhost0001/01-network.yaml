@@ -7,7 +7,12 @@ machine:
         dhcp: false
         addresses:
           - "148.135.207.246/24"
+          - "2a12:bec4:1821:57e::a/128"
         routes:
           - gateway: "148.135.207.1"
             network: 0.0.0.0/0
+          # Gateway is off-link for the /128; on-link host route pins it first.
+          - network: "2a12:bec4:1821::1/128"
+          - gateway: "2a12:bec4:1821::1"
+            network: "::/0"
         mtu: 1500
