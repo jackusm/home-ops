@@ -18,6 +18,12 @@ spec:
     namespace: flux-system
   targetNamespace: longhorn-system
   wait: false
+  # Ready = driver DaemonSet available, not applied-ness; consumers gate on this
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: DaemonSet
+      name: longhorn-csi-plugin
+      namespace: longhorn-system
   retryInterval: 2m
   postBuild:
     substituteFrom:

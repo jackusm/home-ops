@@ -8,6 +8,9 @@ spec:
   dependsOn:
     # kps renders GrafanaDashboard CRs; operator CRDs must exist first
     - name: grafana-operator
+    # prometheus TSDB PVC is longhorn-single; wait for the driver, not applied-ness
+    - name: longhorn
+      namespace: longhorn-system
   interval: 1h
   path: ./kubernetes/apps/observability/kube-prometheus-stack/app
   prune: true
