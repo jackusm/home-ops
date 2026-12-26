@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/tgdrive/teldrive
-              tag: 2.0.20@sha256:057d78173c484e73bb2163223ad2afceb1c77693845e43cae04c56bed46fa2f3
+              tag: 2.0.21@sha256:136fd40b99dede64683d21205f4f36679db9e265a6fc733b38548e98ced435d5
             env:
               # Loopback default is unreachable from Service and probes.
               TELDRIVE_HTTP_ADDRESS:
