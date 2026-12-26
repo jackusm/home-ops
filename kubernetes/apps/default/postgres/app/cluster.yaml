@@ -8,6 +8,12 @@ spec:
   # 3 = HA: survive a node loss; async across nodes (sync would pay cross-DC RTT)
   instances: 3
   primaryUpdateStrategy: unsupervised
+  # soft spread, least-effort style; degrade to co-location under pressure
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    # preferred is the default — pinned here so it never drifts to required
+    podAntiAffinityType: preferred
   # scheduler accounting; no cpu limit (throttles queries);
   # mem limit stops bursts evicting longhorn pods on the small node
   resources:
