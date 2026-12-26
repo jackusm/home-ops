@@ -1,0 +1,65 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: thanos-querier
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: thanos-querier
+  interval: 1h
+  values:
+    controllers:
+      thanos-querier:
+        containers:
+          app:
+            image:
+              repository: quay.io/thanos/thanos
+              tag: v0.42.5@sha256:0a546b98a8dd47735456ab389983675ee363d68127e334937a9fceeea10da5e7
+            args:
+              - query
+              # Loopback default is unreachable from Service and probes.
+              - --http-address=0.0.0.0:9090
+              # Headless discovery svc: SRV yields per-pod endpoints for both
+              # sidecars; a ClusterIP svc would pin one connection to one sidecar.
+              - --store=dnssrv+_grpc._tcp.kube-prometheus-stack-thanos-discovery.observability.svc.cluster.local
+              # Operator sets prometheus_replica per pod; differing values dedup.
+              - --query.replica-label=prometheus_replica
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /-/healthy
+                    port: 9090
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /-/ready
+                    port: 9090
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    defaultPodOptions:
+      # No API access needed; don't mint a SA JWT for the pod.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+    service:
+      app:
+        controller: thanos-querier
+        ports:
+          http:
+            port: 9090

@@ -52,10 +52,16 @@ spec:
 
     prometheus:
       prometheusSpec:
+        replicas: 2
         retention: 10d
         retentionSize: 3GiB  # 60% of the 5Gi volume; WAL + chunks take the rest
         scrapeInterval: 1m
         walCompression: true
+        # Empty {} is falsy in Helm and would render no spec.thanos; a real key
+        # is what makes the operator inject the sidecar. No objectStorageConfig,
+        # so the sidecar serves the local TSDB and compaction stays local.
+        thanos:
+          image: quay.io/thanos/thanos:v0.42.5@sha256:0a546b98a8dd47735456ab389983675ee363d68127e334937a9fceeea10da5e7
         resources:
           requests:
             cpu: 100m
@@ -81,6 +87,9 @@ spec:
               resources:
                 requests:
                   storage: 5Gi
+      thanosService:
+        # Headless so SRV discovery yields per-pod endpoints for both replicas
+        enabled: true
 
     # /livez hits the API server; give the probe budget to ride out short
     # API stalls instead of restart-looping.

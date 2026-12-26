@@ -6,4 +6,5 @@ resources:
   - ./grafana.yaml
   - ./grafanadatasource.yaml
   - ./grafanadatasource-alertmanager.yaml
+  - ./thanos.yaml
   - ./externalsecret.yaml
