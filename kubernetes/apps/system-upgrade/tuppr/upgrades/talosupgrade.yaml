@@ -8,7 +8,7 @@ spec:
   talos:
     # plain installer image is discontinued at 1.14 (imager split); track releases
     # renovate: datasource=github-releases depName=siderolabs/talos
-    version: v1.14.9
+    version: v1.15.0
   policy:
     rebootMode: powercycle
     # Draining deadlocks upgrades: evicted pods have nowhere to land and the
