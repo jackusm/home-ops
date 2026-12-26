@@ -22,7 +22,8 @@ spec:
               - --http-address=0.0.0.0:9090
               # Headless discovery svc: SRV yields per-pod endpoints for both
               # sidecars; a ClusterIP svc would pin one connection to one sidecar.
-              - --store=dnssrv+_grpc._tcp.kube-prometheus-stack-thanos-discovery.observability.svc.cluster.local
+              # --store was removed in v0.37; endpoint is the surviving flag.
+              - --endpoint=dnssrv+_grpc._tcp.kube-prometheus-stack-thanos-discovery.observability.svc.cluster.local
               # Operator sets prometheus_replica per pod; differing values dedup.
               - --query.replica-label=prometheus_replica
             probes:
