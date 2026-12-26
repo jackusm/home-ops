@@ -44,9 +44,9 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 64Mi
+          memory: 96Mi
         limits:
           cpu: 100m
-          memory: 64Mi
+          memory: 96Mi
     webhook:
       enabled: false
