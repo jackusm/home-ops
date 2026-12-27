@@ -1,9 +1,8 @@
-{{ if hasKey .Node.Data "swapPassphrase" -}}
-# Nodes the provider flags as low-RAM (see talos/nodes-provider): swap + zswap.
+{{ if hasKey "swapPassphrase" .Node.Data -}}
+# Low-RAM nodes (data.swapPassphrase in topf.yaml): swap + zswap.
 # Zswap is inert without a swap device, so everything ships as one branch.
 # Machined provisions the LUKS2 partition on config apply. Selector covers
-# NVMe, SATA SSDs and virtio disks (VMs); the provider injects the shared
-# passphrase from talos/swap.sops.yaml.
+# NVMe, SATA SSDs and virtio disks (VMs); node patches narrow it.
 apiVersion: v1alpha1
 kind: SwapVolumeConfig
 name: swap1

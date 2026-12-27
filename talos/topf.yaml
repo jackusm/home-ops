@@ -1,6 +1,6 @@
 clusterName: kubernetes
 # sops:enc — hides the domain from the repo; mac_only_encrypted keeps renovate's plaintext bumps valid.
-clusterEndpoint: ENC[AES256_GCM,data:uMFTrXx0hum+zWcLGm1EOt4fWdBG8xRIJ1kfLel/pv4=,iv:Ng6/asSy1pCMBSnZB04ZVhmCwF/c3Ra1AO0ZDWDYKc8=,tag:3Gb5xuAQXbPmTWNoZy74Xg==,type:str]
+clusterEndpoint: ENC[AES256_GCM,data:JeCCGpgTcukh5UmO4bYv1udxT5ZogOswpUzv8emsBI4=,iv:8My0vSRmj2A8xWbM3VY26Jq0PWYgwT249+fDzFgxy/g=,tag:VOvhTjF+342E0xwd+jW3Aw==,type:str]
 # renovate: datasource=github-releases depName=siderolabs/talos
 talosVersion: v1.15.0
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
@@ -10,31 +10,41 @@ schematicId: 88d1f7a5c4f1d3aba7df787c448c1d3d008ed29cfb34af53fa0df4336a56040b
 # Cluster PKI, sops-encrypted whole-document via .sops.yaml
 secretsPath: secrets.sops.yaml
 patchesDir: patches
-# Feeds .Node.Data.memoryGiB from live `talosctl memory` (see nodes-provider).
-nodesProvider: ./nodes-provider
 nodes:
   - host: vpshosting001
     ip: 107.175.89.132
     role: worker
+    data:
+      # sops:enc — LUKS2 swap passphrase (patches/all/03-swap.yaml.tpl).
+      swapPassphrase: ENC[AES256_GCM,data:zQq5KlAKtUkKPYYInsnHWMbdn4S0D6hFnPeTOxfi6CU=,iv:A04Spm4kNotPzfnrsbXpepmGhTaHGJe4Qtv5+syRfwQ=,tag:i41bBTGaxd5ML4vcHP3TrA==,type:str]
   - host: hostslim001
     ip: 2.59.254.159
     role: control-plane
+    data:
+      # sops:enc — LUKS2 swap passphrase (patches/all/03-swap.yaml.tpl).
+      swapPassphrase: ENC[AES256_GCM,data:lxPisM8RByXUUqWQSicW2UIUeMp0ILqn3HpmTi4LKHw=,iv:YswYvDWac0X45E1psuvFXjsxGQ3/0awAitXd16vg7rw=,tag:KDwoUUbxIi3Edbed2EO8Ng==,type:str]
   - host: deluxhost0001
     ip: 148.135.207.246
     role: worker
+  - host: deluxhost0002
+    ip: 195.206.234.41
+    role: worker
+    data:
+      # sops:enc — LUKS2 swap passphrase (patches/all/03-swap.yaml.tpl).
+      swapPassphrase: ENC[AES256_GCM,data:6JigattPkT71kNWd9ms5j6pN9Vxcl4r6KUTPf26/8ts=,iv:QwmLWInDTv80KRVcJz9dDkrHUxthAkCMcYEjCk7mFew=,tag:3meOyj+42teSBK5rF2Rtnw==,type:str]
 sops:
   age:
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBEbHkyZVNNWllGTm1OWktp
-        Q1dTdllReFpFQzE3LzJFK0ZPSk41TVFxeFFBCkt1TVM2TEpVTTZIMVhpREVXVlly
-        VEJZbWhONUIvMDhtZThKSHh0SnB4VlUKLS0tIHRxZ2UyZVRwQ3o0aXo2aWdEUlZr
-        MnByaUZ4V1BJaG1NODNSQ1BNL0crSTQKl2zt9N8LN+Br4pITjNByr1hISoVvl0VI
-        GgBOzcHS25ODiBdno9Ay+2dYVw3utqVDkP6v91gaUPgFMtewrxjYsA==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA3Q3pkbnZCN2Q4Y2N1Q1Ry
+        SDNyM00yQndlVitwZUZhcFNYbTFFVlFDZ1FVCm1ZMUQwQlhKelZWNHB2dVVqUXE0
+        ZXpoalJpZ0gvdkpodkZtRHc5L1VvSXMKLS0tIGxjUkhFTEQ3R005RmFJYjVXTUln
+        T0FWM0lyWmVaZW1OeWtuOE56RmRqQVkKKzrirWnGC85gV3ESVGMyYQ11JTF1FWkF
+        1NedfX2gwYo0hKrEqwcgK7O3+mB+WxT/1/4HBwP/x1W8eagfmxsHJA==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7
   encrypted_comment_regex: sops:enc
-  lastmodified: "2026-11-23T16:01:11Z"
-  mac: ENC[AES256_GCM,data:Dc5aIrV+r1Dvlj2Pxgt6UWqknfoxXcesfrwKAbuOLpglhd4P/a3QYqzDoYpuSPL6UFzhorDJ7T/nLRmHu8TeCtn+Ij5x2mvA1OzVjYpMSBVPYNBt4u94zhJ+XSvmoKbR5YhC/T5O0FUoAH0uhaKwtOcfHAvNFlbXwDvsHNfUXVg=,iv:Ws2MmIPbC60Zxt72iNbyjAh3GoJSYcSOmKLbqu08zmc=,tag:oTF9mf+tFggsdrR9bSjpBg==,type:str]
+  lastmodified: "2026-12-27T00:56:50Z"
+  mac: ENC[AES256_GCM,data:quMVxcgu8TTyy1YHbw7cUjp+f8napsPV8IlSpfqqJ8aEozn1vZ5KLyv7jkGPxPdpRco4WI5L5X+q1Lab5mSzCUxT/aMZ5+hUB0WojeJHKRRVDGHumJUUzT6QiVwFOyxTdj9xTKXMax6uqOq22FjOaWjMTnGXnyowq0SNp2Conjk=,iv:IccxyUSzYWJeLvV8S3jc6FsAJOyhMiS8b540kXvZoNg=,tag:eDY5JilANM+Kquredc6wCA==,type:str]
   mac_only_encrypted: true
   version: 3.13.3

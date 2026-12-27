@@ -1,0 +1,18 @@
+# Keep the 10G system disk for boot + swap only; kubelet, containers and
+# Longhorn replica data live on the 1T disk. Swap overrides the shared 2GiB
+# patch to 1GiB pinned to the system disk.
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/vdb"
+---
+apiVersion: v1alpha1
+kind: SwapVolumeConfig
+name: swap1
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/vda"
+  minSize: 1GiB
+  maxSize: 1GiB

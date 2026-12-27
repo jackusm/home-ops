@@ -1,0 +1,18 @@
+# Static network configuration for deluxhost0002
+machine:
+  network:
+    interfaces:
+      - deviceSelector:
+          hardwareAddr: "00:d3:5c:6e:30:cb"
+        dhcp: false
+        addresses:
+          - "195.206.234.41/24"
+          - "2a12:bec4:1df0:4e::a/128"
+        routes:
+          - gateway: "195.206.234.1"
+            network: 0.0.0.0/0
+          # Gateway is off-link for the /128; on-link host route pins it first.
+          - network: "2a12:bec4:1df0::1/128"
+          - gateway: "2a12:bec4:1df0::1"
+            network: "::/0"
+        mtu: 1500

@@ -1,6 +1,6 @@
 ---
 creation_rules:
-  # swap LUKS passphrase for nodes-provider: whole document
+  # swap LUKS passphrase: whole document
   - path_regex: talos/swap\.sops\.yaml
     mac_only_encrypted: true
     age: "age1658d87m9qz4fmvlqprxjr4xen79hule9pww4y54ah0kr75lw9suswy0ux7"
