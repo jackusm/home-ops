@@ -9,7 +9,7 @@ reclaimPolicy: Delete
 allowVolumeExpansion: true
 parameters:
   numberOfReplicas: "1"  # lossy/regenerable data (metrics), or CNPG-managed data
-  dataLocality: strict-local  # app replicates (CNPG); fail if local replica impossible
+  dataLocality: best-effort  # prefer local replica; CNPG carries resiliency + S3 backups, so never block attach on locality
   staleReplicaTimeout: "2880"
 ---
 apiVersion: storage.k8s.io/v1
