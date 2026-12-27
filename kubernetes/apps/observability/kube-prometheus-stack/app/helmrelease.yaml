@@ -65,7 +65,8 @@ spec:
         resources:
           requests:
             cpu: 100m
-            memory: 512Mi
+            # Second replica only schedules under this request; limit unchanged
+            memory: 320Mi
           limits:
             memory: 1536Mi
         serviceMonitorSelectorNilUsesHelmValues: false
