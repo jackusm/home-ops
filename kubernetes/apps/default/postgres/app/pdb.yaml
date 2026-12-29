@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policy.kubernetes.io/poddisruptionbudget_v1.json
-apiVersion: policy.kubernetes.io/v1
+apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: cnpg-main-all
