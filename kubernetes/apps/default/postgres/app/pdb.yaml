@@ -1,7 +1,5 @@
 ---
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policy.kubernetes.io/poddisruptionbudget_v1.json
-# Replicas shed one at a time, and only while every instance is ready:
-# minAvailable 2 of 3 leaves one eviction slot when fully healthy, none otherwise.
 apiVersion: policy.kubernetes.io/v1
 kind: PodDisruptionBudget
 metadata:
@@ -11,18 +9,4 @@ spec:
   selector:
     matchLabels:
       cnpg.io/cluster: cnpg-main
----
-# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/policy.kubernetes.io/poddisruptionbudget_v1.json
-# A pod covered by two PDBs is never evictable, so descheduler and drain
-# always reject the primary; the operator deletes pods directly, leaving
-# failover unaffected.
-apiVersion: policy.kubernetes.io/v1
-kind: PodDisruptionBudget
-metadata:
-  name: cnpg-main-primary
-spec:
-  minAvailable: 1
-  selector:
-    matchLabels:
-      cnpg.io/cluster: cnpg-main
-      cnpg.io/instanceRole: primary
+
