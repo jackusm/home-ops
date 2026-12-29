@@ -8,6 +8,9 @@ spec:
   # 3 = HA: survive a node loss; async across nodes (sync would pay cross-DC RTT)
   instances: 3
   primaryUpdateStrategy: unsupervised
+  # operator PDBs allow shedding a replica while one is already down
+  # (minAvailable 1); pdb.yaml gates on full health instead
+  enablePDB: false
   # soft spread, least-effort style; degrade to co-location under pressure
   affinity:
     enablePodAntiAffinity: true

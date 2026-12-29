@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: default
 resources:
   - ./cluster.yaml
+  - ./pdb.yaml
   - ./objectstore.yaml
   - ./scheduledbackup.yaml
   # S3 identity template: values substituted at reconcile time from

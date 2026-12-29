@@ -21,6 +21,7 @@ spec:
         memory: 256Mi
     deschedulerPolicyAPIVersion: descheduler/v1alpha2
     deschedulerPolicy:
+      maxNoOfPodsToEvictTotal: 1
       metricsProviders:
         - source: KubernetesMetrics
       profiles:
