@@ -16,7 +16,6 @@ reviews:
       - main
   path_filters:
     - "!**/*.sops.*"
-    - "!talos/rendered/**"
   path_instructions:
     - path: "kubernetes/**"
       instructions: |
@@ -29,7 +28,8 @@ reviews:
       instructions: |
         Talos config is SOPS-partial: only keys annotated `# sops:enc` are
         encrypted. Flag new domain-bearing keys lacking `# sops:enc`, hand
-        edits to `# renovate:` lines, and edits under talos/rendered/.
+        edits to `# renovate:` lines, and any committed file under
+        talos/rendered/ (self-gitignored, tracked files there are accidental).
     - path: ".github/workflows/**"
       instructions: |
         Flag action refs not pinned to a full commit SHA and over-broad

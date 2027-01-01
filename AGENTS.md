@@ -6,7 +6,7 @@ Flux GitOps monorepo for a Talos Linux cluster: YAML is the product, Flux reconc
 
 - Prereq: run commands through `mise run //…` so `.mise.toml` env applies (KUBECONFIG, SOPS_AGE_KEY_FILE, TALOSCONFIG); direct `flux`/`kubectl` calls outside mise need `export KUBECONFIG=$PWD/kubeconfig`.
 - Inspect cluster failures (read-only): `kubectl get kustomizations,helmreleases -A` shows Ready conditions; `kubectl get events -A --sort-by=.lastTimestamp` for events.
-- Full check: `flate test --base= --kube-version "$(grep -oP '^kubernetesVersion: \\K\\S+' talos/topf.yaml | sed 's/^v//')"` from the repo root (runs on PRs touching `kubernetes/**` or `talos/topf.yaml`; installs via `home-operations/flate` cask)
+- Full check: `flate test --base= --kube-version "$(grep -oP '^kubernetesVersion: \K\S+' talos/topf.yaml | sed 's/^v//')"` from the repo root (runs on PRs touching `kubernetes/**` or `talos/topf.yaml`; installs via `home-operations/flate` cask)
 - Talos config: `mise run //talos:diff` to preview, `mise run //talos:apply` (all nodes) or `mise run //talos:apply-node <name> [mode]` — both show a diff and ask before writing
 - Prerequisites: `mise install` (all tools pinned in `.mise.toml`); `git config core.hooksPath .githooks` (hook self-installs pre-commit via uv); `age.key` and `kubeconfig` at repo root
 
@@ -33,7 +33,7 @@ Flux GitOps monorepo for a Talos Linux cluster: YAML is the product, Flux reconc
 - Spell out a pod rollout strategy only when rollout semantics matter; accept the chart default (Recreate in app-template). RollingUpdate when clients need continuity mid-rollout; Recreate when pods conflict (single RWO PVC, one VPN tunnel). A strategy papering over a config change incompatible with the old one means one-shot the rollout — the end state is configless anyway.
 - Switching a live Deployment to Recreate via helm server-side apply fails on the stale `rollingUpdate` the old release left (the API re-defaults it under `RollingUpdate`, so it can't be stripped alone). One-shot: merge-patch `{"strategy":{"type":"Recreate","rollingUpdate":null}}`, then `flux reconcile helmrelease <name> --force` past Stalled.
 - requests/limits on every helmrelease is house style; keep it and let the scheduler place.
-- `strategy:` on Flux Kustomization install/upgrade is remediation policy (RetryOnFailure/RemediateOnFailure), not pod rollout — different layer, don't conflate.
+- `strategy:` on Flux HelmRelease install/upgrade is remediation policy (RetryOnFailure/RemediateOnFailure), not pod rollout — different layer, don't conflate.
 
 ## Git and PR
 
