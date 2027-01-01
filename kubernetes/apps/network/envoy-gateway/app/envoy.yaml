@@ -23,8 +23,6 @@ spec:
                   containers:
                     - name: envoy
                       ports:
-                        # Replace the list so TCP and UDP can share containerPort 10443.
-                        - $patch: replace
                         - name: http-80
                           containerPort: 10080
                           hostPort: 80
@@ -32,16 +30,6 @@ spec:
                         - name: https-443
                           containerPort: 10443
                           hostPort: 443
-                          protocol: TCP
-                        - name: https-443-udp
-                          containerPort: 10443
-                          hostPort: 443
-                          protocol: UDP
-                        - name: metrics
-                          containerPort: 19001
-                          protocol: TCP
-                        - name: readiness
-                          containerPort: 19003
                           protocol: TCP
         container:
           imageRepository: mirror.gcr.io/envoyproxy/envoy
@@ -53,7 +41,7 @@ spec:
             limits:
               memory: 1Gi
       envoyService:
-        type: ClusterIP
+        externalTrafficPolicy: Cluster
   shutdown:
     drainTimeout: 180s
   telemetry:

@@ -1,0 +1,6 @@
+# Talos CRIConfigController owns /etc/cri/conf.d/hosts; configure the mirror here instead of a hostPath init container.
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: "*"
+endpoints:
+  - url: http://10.43.0.99:5000

@@ -12,14 +12,6 @@ spec:
   postRenderers:
     - kustomize:
         patches:
-          # Use the private, node-local Service as containerd's mirror.
-          - target:
-              kind: DaemonSet
-              name: spegel
-            patch: |
-              - op: replace
-                path: /spec/template/spec/initContainers/0/args/4
-                value: http://10.43.0.99:5000
           - target:
               kind: Service
               name: spegel-registry
@@ -49,6 +41,7 @@ spec:
       limits:
         memory: 256Mi
     spegel:
+      containerdMirrorAdd: false
       containerdSock: /run/containerd/containerd.sock
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
     serviceMonitor:
