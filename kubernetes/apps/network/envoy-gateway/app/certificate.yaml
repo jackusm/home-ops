@@ -7,6 +7,7 @@ spec:
   dnsNames:
     - "${SECRET_DOMAIN}"
     - "*.${SECRET_DOMAIN}"
+    - "*.teldrive.${SECRET_DOMAIN}"
   duration: 160h
   issuerRef:
     name: letsencrypt-production
