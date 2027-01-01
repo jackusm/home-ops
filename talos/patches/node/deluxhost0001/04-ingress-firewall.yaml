@@ -10,3 +10,14 @@ portSelector:
 ingress:
   - subnet: 0.0.0.0/0
   - subnet: "::/0"
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: envoy-public-quic
+portSelector:
+  ports:
+    - 443
+  protocol: udp
+ingress:
+  - subnet: 0.0.0.0/0
+  - subnet: "::/0"
