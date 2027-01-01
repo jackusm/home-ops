@@ -1,0 +1,23 @@
+# Envoy is the only public workload on this node.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: envoy-public
+portSelector:
+  ports:
+    - 80
+    - 443
+  protocol: tcp
+ingress:
+  - subnet: 0.0.0.0/0
+  - subnet: "::/0"
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: envoy-public-http3
+portSelector:
+  ports:
+    - 443
+  protocol: udp
+ingress:
+  - subnet: 0.0.0.0/0
+  - subnet: "::/0"
