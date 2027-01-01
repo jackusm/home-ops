@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+enable_free_tier: true
+
+reviews:
+  profile: chill
+  poem: false
+  sequence_diagrams: false
+  auto_title_instructions: |
+    Conventional Commits, imperative subject, under 72 characters
+    (e.g. "feat(gluetun): source VPN provider from secret").
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+  path_filters:
+    - "!**/*.sops.*"
+  path_instructions:
+    - path: "kubernetes/**"
+      instructions: |
+        Flux GitOps repo. Flag:
+        - manifests not listed in their parent kustomization.yaml
+        - workloads without requests/limits
+        - comments mentioning cluster specifics (nodes, hostnames, sizes)
+        - hand edits to renovate-managed version fields
+    - path: "talos/**"
+      instructions: |
+        Talos config is SOPS-partial: only keys annotated `# sops:enc` are
+        encrypted. Flag new domain-bearing keys lacking `# sops:enc`, hand
+        edits to `# renovate:` lines, and any committed file under
+        talos/rendered/ (self-gitignored, tracked files there are accidental).
+    - path: ".github/workflows/**"
+      instructions: |
+        Flag action refs not pinned to a full commit SHA and over-broad
+        token permissions.
+  tools:
+    yamllint:
+      enabled: true
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    checkov:
+      enabled: false
+    markdownlint:
+      enabled: false
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "Conventional Commits: type(scope): imperative subject"
+    description:
+      mode: "off"
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+
+chat:
+  auto_reply: true
