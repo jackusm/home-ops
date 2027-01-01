@@ -49,6 +49,11 @@ spec:
     k8sServicePort: 7445
     kubeProxyReplacement: true
     kubeProxyReplacementHealthzBindAddr: 0.0.0.0:10256
+    nodePort:
+      # Bind hostPort/NodePort only on the high-bandwidth nodes' public IPs.
+      addresses:
+        - 85.8.234.15/32
+        - 148.135.207.246/32
     l2announcements:
       enabled: false
     loadBalancer:
