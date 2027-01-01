@@ -55,6 +55,10 @@ spec:
       algorithm: maglev
       mode: "dsr"
     localRedirectPolicy: true
+    nodePort:
+      addresses:
+        - 85.8.234.15/32
+        - 148.135.207.246/32
     # audit phase: log what would be dropped while netpol allowlists are tuned; flip off before enforcing
     policyAuditMode: true
     resources:
