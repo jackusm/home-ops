@@ -64,3 +64,14 @@ ingress:
   - subnet: 148.135.207.246/32
   - subnet: 195.206.234.41/32
   - subnet: 2.59.254.159/32
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: metrics-ingress
+portSelector:
+  ports:
+    - 9100
+    - 9962
+  protocol: tcp
+ingress:
+  - subnet: 10.42.0.0/16
