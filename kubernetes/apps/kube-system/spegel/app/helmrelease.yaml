@@ -9,6 +9,32 @@ spec:
     kind: OCIRepository
     name: spegel
   interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          # Chart omits hostPort; keep the registry loopback-only.
+          - target:
+              kind: DaemonSet
+              name: spegel
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/ports/0/hostPort
+                value: 29999
+              - op: add
+                path: /spec/template/spec/containers/0/ports/0/hostIP
+                value: 127.0.0.1
+              - op: replace
+                path: /spec/template/spec/initContainers/0/args/4
+                value: http://127.0.0.1:29999
+          - target:
+              kind: Service
+              name: spegel-registry
+            patch: |
+              - op: replace
+                path: /spec/type
+                value: ClusterIP
+              - op: remove
+                path: /spec/ports/0/nodePort
   values:
     resources:
       requests:
@@ -19,8 +45,5 @@ spec:
     spegel:
       containerdSock: /run/containerd/containerd.sock
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
-    service:
-      registry:
-        hostPort: 29999
     serviceMonitor:
       enabled: true
