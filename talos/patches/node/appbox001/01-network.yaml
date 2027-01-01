@@ -1,0 +1,14 @@
+# Static network configuration for appbox001
+machine:
+  network:
+    interfaces:
+      - deviceSelector:
+          hardwareAddr: "52:54:00:84:78:4c"
+        dhcp: false
+        addresses:
+          - "85.8.234.15/24"
+          - "172.20.11.2/24"
+        routes:
+          - gateway: "172.20.11.1"
+            network: 0.0.0.0/0
+        mtu: 1500
