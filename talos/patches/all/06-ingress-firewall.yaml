@@ -53,6 +53,7 @@ kind: NetworkRuleConfig
 name: cilium-health-ingress
 portSelector:
   ports:
+    - 4240
     - 4244
     - 10256
   protocol: tcp
@@ -72,6 +73,7 @@ portSelector:
   ports:
     - 9100
     - 9962
+    - 9963
   protocol: tcp
 ingress:
   - subnet: 10.42.0.0/16
