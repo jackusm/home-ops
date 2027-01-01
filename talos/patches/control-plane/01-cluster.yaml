@@ -44,8 +44,7 @@ resources:
     memory: 128Mi
 ---
 # etcd metrics endpoint for prometheus scraping
-version: v1alpha1
-cluster:
-  etcd:
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
