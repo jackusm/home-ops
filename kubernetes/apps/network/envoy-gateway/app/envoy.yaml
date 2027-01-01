@@ -10,8 +10,10 @@ spec:
   provider:
     type: Kubernetes
     kubernetes:
-      envoyDeployment:
-        replicas: 2
+      envoyDaemonSet:
+        pod:
+          nodeSelector:
+            bandwidth: high
         container:
           imageRepository: mirror.gcr.io/envoyproxy/envoy
           resources:

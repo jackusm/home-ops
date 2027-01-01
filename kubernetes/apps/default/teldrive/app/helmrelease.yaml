@@ -11,10 +11,10 @@ spec:
   values:
     controllers:
       teldrive:
-        # Single replica: bot rotation uses the in-memory backend, so replicas
-        # can't coordinate. Scaling needs TELDRIVE_TELEGRAM_BOT_ROTATION_BACKEND=database
-        # and per-replica DB connection budgeting.
+        type: daemonset
         pod:
+          nodeSelector:
+            bandwidth: high
           annotations:
             reloader.stakater.com/auto: "true"
         containers:
@@ -32,6 +32,11 @@ spec:
                 value: 10.42.0.0/16
               TELDRIVE_TELEGRAM_CHANNEL_NAME_PREFIX:
                 value: tg
+              TELDRIVE_TELEGRAM_BOT_ROTATION_BACKEND:
+                value: database
+              # Keep the total pool under CNPG max_connections as nodes are tagged.
+              TELDRIVE_DATABASE_MAX_CONNECTIONS:
+                value: "12"
               # Must match the highest key version in teldrive-secrets.
               TELDRIVE_ENCRYPTION_ACTIVE_KEY_VERSION:
                 value: "1"
