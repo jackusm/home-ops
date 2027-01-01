@@ -9,6 +9,30 @@ spec:
     kind: OCIRepository
     name: spegel
   interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Service
+              name: spegel-registry
+            patch: |
+              # A new name lets Kubernetes allocate the fixed ClusterIP.
+              - op: replace
+                path: /metadata/name
+                value: spegel-mirror
+              - op: replace
+                path: /spec/type
+                value: ClusterIP
+              - op: remove
+                path: /spec/ports/0/nodePort
+              - op: add
+                path: /spec/clusterIP
+                value: 10.43.0.99
+              - op: add
+                path: /spec/internalTrafficPolicy
+                value: Local
+              - op: remove
+                path: /spec/trafficDistribution
   values:
     resources:
       requests:
@@ -17,10 +41,8 @@ spec:
       limits:
         memory: 256Mi
     spegel:
+      containerdMirrorAdd: false
       containerdSock: /run/containerd/containerd.sock
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
-    service:
-      registry:
-        hostPort: 29999
     serviceMonitor:
       enabled: true

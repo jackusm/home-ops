@@ -1,0 +1,36 @@
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: etcd-ingress
+portSelector:
+  ports:
+    - 2379
+    - 2380
+  protocol: tcp
+ingress:
+  - subnet: 2.59.254.159/32
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: trustd-ingress
+portSelector:
+  ports:
+    - 50001
+  protocol: tcp
+ingress:
+  - subnet: 85.8.234.15/32
+  - subnet: 107.175.89.132/32
+  - subnet: 148.135.207.246/32
+  - subnet: 195.206.234.41/32
+  - subnet: 2.59.254.159/32
+---
+# Public kube-apiserver remains mTLS-authenticated; k8sep points here.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: apiserver-ingress
+portSelector:
+  ports:
+    - 6443
+  protocol: tcp
+ingress:
+  - subnet: 0.0.0.0/0
+  - subnet: "::/0"

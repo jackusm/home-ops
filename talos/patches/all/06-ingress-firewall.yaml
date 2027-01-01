@@ -1,0 +1,93 @@
+# Public ingress is explicit; KubeSpan, loopback, and pod/service traffic stay allowed by Talos.
+apiVersion: v1alpha1
+kind: NetworkDefaultActionConfig
+ingress: block
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kubespan-wireguard
+portSelector:
+  ports:
+    - 51820
+  protocol: udp
+ingress:
+  - subnet: 85.8.234.15/32
+  - subnet: 107.175.89.132/32
+  - subnet: 148.135.207.246/32
+  - subnet: 172.20.11.2/32
+  - subnet: 195.206.234.41/32
+  - subnet: 2.59.254.159/32
+  - subnet: 2a12:bec4:1821:57e::a/128
+  - subnet: 2a12:bec4:1df0:4e::a/128
+---
+# Workstation addresses are dynamic; apid requires mutual TLS.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: apid-ingress
+portSelector:
+  ports:
+    - 50000
+  protocol: tcp
+ingress:
+  - subnet: 0.0.0.0/0
+  - subnet: "::/0"
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kubelet-ingress
+portSelector:
+  ports:
+    - 10250
+  protocol: tcp
+ingress:
+  - subnet: 10.42.0.0/16
+  - subnet: 10.43.0.0/16
+  - subnet: 85.8.234.15/32
+  - subnet: 107.175.89.132/32
+  - subnet: 148.135.207.246/32
+  - subnet: 195.206.234.41/32
+  - subnet: 2.59.254.159/32
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: cilium-health-ingress
+portSelector:
+  ports:
+    - 4240
+    - 4244
+    - 10256
+  protocol: tcp
+ingress:
+  - subnet: 10.42.0.0/16
+  - subnet: 10.43.0.0/16
+  - subnet: 85.8.234.15/32
+  - subnet: 107.175.89.132/32
+  - subnet: 148.135.207.246/32
+  - subnet: 195.206.234.41/32
+  - subnet: 2.59.254.159/32
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: node-exporter-ingress
+portSelector:
+  ports:
+    - 9100
+  protocol: tcp
+ingress:
+  - subnet: 10.42.0.0/16
+  - subnet: 85.8.234.15/32
+  - subnet: 107.175.89.132/32
+  - subnet: 148.135.207.246/32
+  - subnet: 195.206.234.41/32
+  - subnet: 2.59.254.159/32
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: cilium-metrics-ingress
+portSelector:
+  ports:
+    - 9962
+    - 9963
+  protocol: tcp
+ingress:
+  - subnet: 10.42.0.0/16
