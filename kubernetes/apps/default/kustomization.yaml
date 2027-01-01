@@ -8,6 +8,7 @@ components:
   - ../../components/sops
 
 resources:
+  - ./aiostreams/ks.yaml
   - ./namespace.yaml
   - ./echo/ks.yaml
   - ./postgres/ks.yaml

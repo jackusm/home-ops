@@ -1,0 +1,14 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: aiostreams
+spec:
+  cluster:
+    name: cnpg-main
+  name: aiostreams
+  login: true
+  createdb: false
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: aiostreams-postgres-credentials
