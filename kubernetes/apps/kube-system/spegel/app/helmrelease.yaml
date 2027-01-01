@@ -12,27 +12,35 @@ spec:
   postRenderers:
     - kustomize:
         patches:
-          # Chart omits hostPort; Cilium forbids a loopback hostIP, so hostPort
-          # binds loopback plus NodePort addresses (blocked by the Talos firewall).
+          # Use the private, node-local Service as containerd's mirror.
           - target:
               kind: DaemonSet
               name: spegel
             patch: |
-              - op: add
-                path: /spec/template/spec/containers/0/ports/0/hostPort
-                value: 29999
               - op: replace
                 path: /spec/template/spec/initContainers/0/args/4
-                value: http://127.0.0.1:29999
+                value: http://10.43.0.99:5000
           - target:
               kind: Service
               name: spegel-registry
             patch: |
+              # A new name lets Kubernetes allocate the fixed ClusterIP.
+              - op: replace
+                path: /metadata/name
+                value: spegel-mirror
               - op: replace
                 path: /spec/type
                 value: ClusterIP
               - op: remove
                 path: /spec/ports/0/nodePort
+              - op: add
+                path: /spec/clusterIP
+                value: 10.43.0.99
+              - op: add
+                path: /spec/internalTrafficPolicy
+                value: Local
+              - op: remove
+                path: /spec/trafficDistribution
   values:
     resources:
       requests:
