@@ -21,9 +21,6 @@ spec:
               tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
             env:
               TZ: Europe/London
-              VPN_SERVICE_PROVIDER: protonvpn
-              FREE_ONLY: "yes"
-              SERVER_COUNTRIES: "Netherlands,Norway,Poland,Romania,Switzerland"
               HTTPPROXY: "on"
               HTTPPROXY_LISTENING_ADDRESS: ":8888"
               # Firewall drops inbound on eth0 by default; without this the
